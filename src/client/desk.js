@@ -113,5 +113,6 @@ addEventListener('pageshow', e => {
 });
 
 size(); measure();
-if (spots[location.hash.slice(1)]) { current = location.hash.slice(1); show(current); cam = shot(current); }
+// #map 是从食案卷宗回来（后退或拉丝带），交给 pageshow 先停在地图上再拉远
+if (spots[location.hash.slice(1)] && location.hash !== '#map') { current = location.hash.slice(1); show(current); cam = shot(current); }
 requestAnimationFrame(frame);

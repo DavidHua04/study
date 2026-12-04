@@ -8,7 +8,8 @@ const { lang } = Astro.props as { lang: Lang };
 const t = text[lang] as typeof text.zh;
 // 可以点的东西：p 是镜头推过去时对准的点（世界坐标），k 是最少推近多少
 const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
-  map: { p: [800, 485, 198], go: food(lang) },
+  // 带上 from=study，食案卷宗才知道要挂一条回书房的丝带
+  map: { p: [800, 485, 198], go: food(lang) + '?from=study' },
   notebook: { p: [980, 485, 336] },
   certs: { p: [1070, 250, 0] },
   gear: { p: [245, 270, 0] },
