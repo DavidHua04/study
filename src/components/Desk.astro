@@ -3,7 +3,7 @@
 // 坐标：x 向右、y 向下、z 朝向观者；背墙在 z = 0，眼睛对着 (800, 100)，透视距离 900。
 // 桌面高 y = 485，从墙边 z = 0 伸到 z = 410。
 import { worldMap } from '../lib/world';
-import { text, food, type Lang } from '../lib/text';
+import { text, food, root, type Lang } from '../lib/text';
 const { lang } = Astro.props as { lang: Lang };
 const t = text[lang] as typeof text.zh;
 // 可以点的东西：p 是镜头推过去时对准的点（世界坐标），k 是最少推近多少
@@ -292,7 +292,10 @@ const chair = `<path d="M330 1000 Q320 940 380 922 Q440 912 470 940 L470 1000Z M
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={t.desc}>
 <title>{t.site}</title>
+<link rel="alternate" hreflang="en" href={new URL(root('en'), Astro.site).href}>
+<link rel="alternate" hreflang="zh" href={new URL(root('zh'), Astro.site).href}>
 <link rel="icon" href="data:,">
 <style is:global>
   html, body { margin: 0; height: 100%; background: #0b0705; overflow: hidden; }
@@ -313,6 +316,7 @@ const chair = `<path d="M330 1000 Q320 940 380 922 Q440 912 470 940 L470 1000Z M
   html[lang=zh] .card p { font-size: 19px; } html[lang=zh] .btn { font-size: 17px; }
   .card { position: fixed; z-index: 3; right: 24px; top: 50%; transform: translateY(-50%) rotate(1deg); width: 320px; box-sizing: border-box; padding: 26px 26px 20px; background: #e8dcbc; box-shadow: 2px 6px 22px #000a; }
   .card[hidden] { display: none; }
+  .noscript { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 10px 16px; background: #e8dcbc; }
   .card h2 { margin: 0 0 8px; font-size: 24px; color: #8a1f1a; }
   .card p { margin: 0 0 10px; font-size: 17px; line-height: 1.45; } .card .soon { color: #6b5f4f; font-size: 15px; }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -374,6 +378,7 @@ const chair = `<path d="M330 1000 Q320 940 380 922 Q440 912 470 940 L470 1000Z M
   <svg class="over soft-light" viewBox="0 0 1600 1000" style="opacity:.55"><rect width="1600" height="1000" filter="url(#grain)"/></svg>
 </div>
 </div>
+<noscript><p class="noscript">{t.noScript}</p></noscript>
 <div class="card" id="card" hidden role="dialog" aria-live="polite"></div>
 <script is:inline type="application/json" id="data" set:html={JSON.stringify({ t, spots })}></script>
 <script>import '../client/desk.js';</script>

@@ -2,8 +2,8 @@
 export type Lang = 'zh' | 'en';
 export const text = {
   zh: {
-    site: '书房', desc: '我的爱好都收在这间屋子里。', hint: '点房间里的东西看看', list: '房间里有', back: '回到书房', enter: '进去看看',
-    building: '还在布置。', noScript: '这间书房需要 JavaScript 才能走动。下面是房间里的东西：',
+    site: '书房', desc: '我的爱好都收在这间屋子里。', back: '回到书房', enter: '进去看看',
+    building: '还在布置。', noScript: '这间书房需要 JavaScript 才能走动。',
     spots: {
       map: ['世界地图', '食案卷宗：搬到哪里，就吃遍哪里的餐厅。'],
       shelf: ['书架', '喜欢、看过不止一遍的书、电影、剧集和动漫。'],
@@ -15,8 +15,8 @@ export const text = {
     },
   },
   en: {
-    site: 'The Study', desc: 'Everything I love doing, kept in one room.', hint: 'Click anything in the room', list: 'In this room', back: 'Back to the study', enter: 'Step inside',
-    building: 'Still being set up.', noScript: 'This study needs JavaScript to walk around. Here is what is in the room:',
+    site: 'The Study', desc: 'Everything I love doing, kept in one room.', back: 'Back to the study', enter: 'Step inside',
+    building: 'Still being set up.', noScript: 'This study needs JavaScript to walk around.',
     spots: {
       map: ['World map', 'The Food Files: wherever I move, I eat my way through the restaurants.'],
       shelf: ['Bookshelf', 'Books, films, series and anime I love and keep coming back to.'],
