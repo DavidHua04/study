@@ -1,0 +1,8 @@
+{
+  "note": "食案卷宗的快照。构建时先取线上的 https://davidhua04.github.io/food/world.json，取不到才用这份。",
+  "homes": [
+    { "id": "shanghai", "name": { "zh": "上海", "en": "Shanghai" }, "at": [121.47, 31.23], "to": "2023-06" },
+    { "id": "shenzhen", "name": { "zh": "深圳", "en": "Shenzhen" }, "at": [114.06, 22.54], "from": "2023-06", "to": "2024-08" },
+    { "id": "vancouver", "name": { "zh": "温哥华", "en": "Vancouver" }, "at": [-123.12, 49.26], "from": "2024-08", "cases": 3 }
+  ]
+}

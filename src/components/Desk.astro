@@ -1,0 +1,380 @@
+---
+// 2.5D 书房的静态构图。几张画好的平面放进 CSS 3D 里：背墙、右墙的书架、桌面、桌上立着的东西。
+// 坐标：x 向右、y 向下、z 朝向观者；背墙在 z = 0，眼睛对着 (800, 100)，透视距离 900。
+// 桌面高 y = 485，从墙边 z = 0 伸到 z = 410。
+import { worldMap } from '../lib/world';
+import { text, food, type Lang } from '../lib/text';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang] as typeof text.zh;
+// 可以点的东西：p 是镜头推过去时对准的点（世界坐标），k 是最少推近多少
+const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
+  map: { p: [800, 485, 198], go: food(lang) },
+  notebook: { p: [980, 485, 336] },
+  certs: { p: [1070, 250, 0] },
+  gear: { p: [245, 270, 0] },
+  shelf: { p: [1300, 330, 130], k: .4 },
+  records: { p: [1300, 390, 150], k: .45 },
+  // 暗格只在中文版：书架上一本凸出来的书
+  ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62 } } : {}),
+};
+// 点的范围画成一圈红铅笔虚线，平时看不见，指上去才出现
+const spot = (id: string, [x, y, w, h]: number[], body: string) => `<a href="#${id}" data-spot="${id}" aria-label="${t.spots[id][0]}">${body}<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></a>`;
+
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
+const f = (n: number) => +n.toFixed(1);
+const INK = '#1a0f07';
+const LEATHER = ['#4a1d18', '#2e2a1f', '#3b2a1a', '#1f2a24', '#5a3a1e', '#262321', '#6b5532', '#3a1f2b', '#7a6a4a', '#2a3038', '#5c2a1c', '#44402c', '#24333a', '#5a4a2a'];
+
+// 手写的字：一行行抖动的墨线
+function scrawl(x0: number, y0: number, x1: number, y1: number, gap: number, color = '#2b2630', w = 1) {
+  let s = '';
+  for (let y = y0; y < y1; y += gap) {
+    let x = x0, d = `M${f(x)} ${f(y)}`;
+    const end = x1 - rnd() * (x1 - x0) * .35;
+    while (x < end) { x += 2.5 + rnd() * 4; d += `L${f(x)} ${f(y + Math.sin(x * .8) * gap * .12 + (rnd() - .5) * gap * .15)}`; }
+    s += `<path d="${d}"/>`;
+  }
+  return `<g stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity=".65">${s}</g>`;
+}
+
+// ---------------- 背墙 ----------------
+function roofs(x0: number, x1: number, base: number, lo: number, hi: number, color: string) {
+  let d = `M${x0} ${base}`, x = x0;
+  while (x < x1) {
+    const w = 18 + rnd() * 38, h = lo + rnd() * (hi - lo);
+    d += `L${f(x)} ${f(base - h)}`;
+    if (rnd() < .3) d += `L${f(x + w / 2)} ${f(base - h - 10 - rnd() * 8)}`;
+    if (rnd() < .55) { const cx = x + w * (.15 + rnd() * .5), ch = 12 + rnd() * 12; d += `L${f(cx)} ${f(base - h)}L${f(cx)} ${f(base - h - ch)}L${f(cx + 3)} ${f(base - h - ch - 3)}L${f(cx + 6)} ${f(base - h - ch)}L${f(cx + 9)} ${f(base - h - ch)}L${f(cx + 9)} ${f(base - h)}`; }
+    x = Math.min(x + w, x1); d += `L${f(x)} ${f(base - h)}`;
+  }
+  return `<path d="${d}L${x1} ${base}Z" fill="${color}"/>`;
+}
+function art(kind: string, w: number, h: number) {
+  const g = (s: string) => `<g fill="none" stroke="#3b2816" stroke-width="1.3" stroke-linecap="round" opacity=".85">${s}</g>`;
+  if (kind === 'portrait') return `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * .42}" ry="${h * .46}" fill="#b49c6c"/>`
+    + `<path d="M${w * .2} ${h} Q${w * .22} ${h * .7} ${w * .42} ${h * .66} Q${w * .32} ${h * .55} ${w * .36} ${h * .38} Q${w * .4} ${h * .2} ${w * .54} ${h * .22} Q${w * .68} ${h * .26} ${w * .66} ${h * .42} L${w * .7} ${h * .48} L${w * .65} ${h * .5} Q${w * .64} ${h * .6} ${w * .58} ${h * .64} Q${w * .8} ${h * .7} ${w * .82} ${h} Z" fill="#2e2012"/>`;
+  if (kind === 'ship') {
+    let s = `<path d="M${w * .18} ${h * .66} L${w * .84} ${h * .66} L${w * .74} ${h * .76} L${w * .26} ${h * .76} Z" fill="#3b2816"/>`;
+    for (const x of [.34, .5, .66]) s += `<path d="M${w * x} ${h * .66} L${w * x} ${h * .14}"/><path d="M${w * (x - .07)} ${h * .2} Q${w * (x + .02)} ${h * .3} ${w * (x - .06)} ${h * .4} L${w * (x + .07)} ${h * .4} Q${w * (x + .12)} ${h * .3} ${w * (x + .07)} ${h * .2} Z" fill="#d9c79c"/><path d="M${w * (x - .08)} ${h * .44} Q${w * (x + .02)} ${h * .52} ${w * (x - .07)} ${h * .62} L${w * (x + .08)} ${h * .62} Q${w * (x + .13)} ${h * .52} ${w * (x + .08)} ${h * .44} Z" fill="#d9c79c"/>`;
+    for (let i = 0; i < 6; i++) { let d = `M0 ${f(h * (.8 + i * .035))}`; for (let x = 0; x <= w; x += 6) d += `L${x} ${f(h * (.8 + i * .035) + Math.sin(x / 4 + i) * 1.2)}`; s += `<path d="${d}" opacity="${.9 - i * .12}"/>`; }
+    return g(s);
+  }
+  if (kind === 'plant') {
+    let s = `<path d="M${w / 2} ${h * .95} C${w * .44} ${h * .7} ${w * .58} ${h * .4} ${w / 2} ${h * .08}"/>`;
+    for (let i = 0; i < 7; i++) { const y = h * (.18 + i * .1), k = i % 2 ? 1 : -1; s += `<path d="M${w / 2} ${f(y)} Q${f(w / 2 + k * w * .3)} ${f(y - h * .08)} ${f(w / 2 + k * w * .36)} ${f(y + h * .04)} Q${f(w / 2 + k * w * .18)} ${f(y + h * .04)} ${w / 2} ${f(y)}" fill="#8a7a50" fill-opacity=".5"/>`; }
+    return g(s + `<text x="${w / 2}" y="${h * .99}" font-size="${w * .07}" text-anchor="middle" fill="#3b2816" stroke="none" font-style="italic" font-family="Georgia,serif">Folia</text>`);
+  }
+  if (kind === 'hills') {
+    let s = `<circle cx="${w * .72}" cy="${h * .28}" r="${w * .09}"/>`;
+    for (let k = 0; k < 4; k++) { let d = `M0 ${f(h * (.52 + k * .1))}`; for (let x = 0; x <= w; x += 5) d += `L${x} ${f(h * (.52 + k * .1) - Math.sin(x / (14 + k * 8) + k * 2) * h * .07)}`; s += `<path d="${d}"/>`; }
+    return g(s);
+  }
+  if (kind === 'cert') return `<text x="${w / 2}" y="${h * .2}" font-size="${w * .1}" text-anchor="middle" fill="#2e2012" font-family="Georgia,serif" letter-spacing="1">CERTIFICATE</text>`
+    + `<path d="M${w * .2} ${h * .27} L${w * .8} ${h * .27}" stroke="#3b2816" stroke-width=".8"/>` + scrawl(w * .12, h * .4, w * .88, h * .72, h * .09, '#3b2816', .9)
+    + `<circle cx="${w * .76}" cy="${h * .82}" r="${w * .08}" fill="#8a1f1a"/><circle cx="${w * .76}" cy="${h * .82}" r="${w * .05}" fill="none" stroke="#c0483a" stroke-width=".8"/>`;
+  return '';
+}
+function frame(x: number, y: number, w: number, h: number, kind: string, gilt = false) {
+  const b = gilt ? 11 : 8, fill = gilt ? 'url(#gilt)' : pick(['#2a180c', '#1c120a', '#3a2412']);
+  return `<g transform="translate(${x} ${y}) rotate(${f((rnd() - .5) * 1.6)} ${w / 2} ${h / 2})">`
+    + `<rect x="${-b + 7}" y="${-b + 10}" width="${w + 2 * b}" height="${h + 2 * b}" fill="#000" opacity=".55" filter="url(#soft)"/>`
+    + `<rect x="${-b}" y="${-b}" width="${w + 2 * b}" height="${h + 2 * b}" fill="${fill}" stroke="${INK}" stroke-width="1.5"/>`
+    + `<rect x="${-b + 3}" y="${-b + 3}" width="${w + 2 * b - 6}" height="${h + 2 * b - 6}" fill="none" stroke="#e8c878" stroke-opacity="${gilt ? .45 : .12}"/>`
+    + `<rect width="${w}" height="${h}" fill="#cdb98c" stroke="${INK}" stroke-width=".8"/>`
+    + `<g transform="translate(${w * .1} ${h * .1})">${art(kind, w * .8, h * .8)}</g>`
+    + `<rect width="${w}" height="${h}" fill="url(#age)"/></g>`;
+}
+const curtain = (x: number, w: number, flip: boolean) => {
+  let folds = '';
+  for (let i = 0; i < 6; i++) folds += `<path d="M${f(x + w * (i + .5) / 6)} 40 C${f(x + w * (i + .3) / 6)} 300 ${f(x + w * (i + .7) / 6)} 500 ${f(x + w * (i + .5) / 6 + (flip ? -12 : 12))} 620" stroke="#120604" stroke-width="${f(3 + rnd() * 4)}" opacity=".45" fill="none"/>`;
+  return `<path d="M${x} 40 L${x + w} 40 ${flip ? `L${x + w} 620 L${x - 6} 620 Q${x + w * .6} 300 ${x} 40` : `Q${x + w * .4} 300 ${x + w + 6} 620 L${x} 620`} Z" fill="url(#velvet)" stroke="${INK}" stroke-width="1.5"/>` + folds;
+};
+const wall = [
+  `<rect x="-20" y="-120" width="1340" height="1240" fill="url(#wallpaper)"/>`,
+  // 檐口、挂画线
+  `<rect x="-20" y="-120" width="1340" height="70" fill="#22140a"/><rect x="-20" y="-52" width="1340" height="10" fill="#3a2614" stroke="${INK}"/>`,
+  `<rect x="-20" y="2" width="1340" height="5" fill="#3a2614" stroke="${INK}" stroke-width=".8"/>`,
+  // 护墙板
+  `<rect x="-20" y="520" width="1340" height="600" fill="#2a190d"/><rect x="-20" y="512" width="1340" height="14" fill="#3e2716" stroke="${INK}"/>`,
+  ...Array.from({ length: 9 }, (_, i) => `<rect x="${i * 150 + 15}" y="550" width="120" height="300" fill="none" stroke="#120904" stroke-width="2"/><rect x="${i * 150 + 19}" y="554" width="112" height="292" fill="none" stroke="#5a3a20" stroke-opacity=".4"/>`),
+  // 窗：傍晚，窗外是一排屋顶和烟囱
+  `<g><clipPath id="glass"><rect x="460" y="90" width="300" height="320"/></clipPath>`,
+  `<g clip-path="url(#glass)"><rect x="460" y="90" width="300" height="320" fill="url(#sky)"/>`,
+  `<circle cx="690" cy="300" r="40" fill="#ffe2a8" opacity=".55" filter="url(#soft)"/>`,
+  roofs(450, 770, 412, 50, 110, '#8a6650'), roofs(450, 770, 412, 20, 70, '#4a3326'),
+  `<path d="M450 395 L770 395 L770 412 L450 412Z" fill="#2e1e14"/></g>`,
+  `<rect x="460" y="90" width="300" height="320" fill="#fff4d8" opacity=".06"/>`,
+  `<g fill="#3a2414" stroke="${INK}" stroke-width="1.5"><rect x="440" y="70" width="340" height="20"/><rect x="440" y="410" width="340" height="18"/><rect x="440" y="70" width="20" height="358"/><rect x="760" y="70" width="20" height="358"/><rect x="605" y="90" width="10" height="320"/><rect x="460" y="190" width="300" height="7"/><rect x="460" y="300" width="300" height="7"/></g>`,
+  `<rect x="425" y="426" width="370" height="16" fill="#4a2e18" stroke="${INK}" stroke-width="1.5"/></g>`,
+  curtain(370, 92, false), curtain(758, 92, true),
+  `<rect x="355" y="30" width="510" height="8" rx="4" fill="url(#brassH)" stroke="${INK}"/><circle cx="355" cy="34" r="8" fill="url(#brassH)" stroke="${INK}"/><circle cx="865" cy="34" r="8" fill="url(#brassH)" stroke="${INK}"/>`,
+  // 墙上挂满的画
+  spot('certs', [862, 28, 420, 444], [frame(885, 55, 130, 170, 'portrait', true), frame(1055, 45, 200, 130, 'ship'), frame(1055, 210, 95, 125, 'plant'),
+  frame(1172, 210, 88, 70, 'cert', true), frame(885, 262, 130, 95, 'cert'), frame(1172, 305, 88, 110, 'hills'),
+  frame(890, 390, 60, 60, 'portrait'), frame(975, 380, 55, 75, 'plant')].join('')),
+  // 左边：衣帽钩，礼帽、围巾和一把旧网球拍
+  spot('gear', [132, 104, 220, 304], [`<rect x="150" y="120" width="190" height="16" fill="#3a2414" stroke="${INK}" stroke-width="1.5"/>`,
+  ...[180, 245, 310].map(x => `<path d="M${x} 128 L${x} 146 Q${x} 156 ${x + 10} 154" stroke="url(#brassH)" stroke-width="4" fill="none"/>`),
+  `<g transform="translate(250 330) rotate(-6)"><rect x="-5" y="-200" width="10" height="200" fill="#000" opacity=".4" filter="url(#soft)"/>`,
+  `<line x1="-2" y1="-185" x2="-2" y2="-178" stroke="#6a5a40" stroke-width="2"/>`,
+  `<ellipse cx="0" cy="-110" rx="44" ry="60" fill="none" stroke="#6a4424" stroke-width="9"/><ellipse cx="0" cy="-110" rx="44" ry="60" fill="none" stroke="${INK}" stroke-width="1"/>`,
+  `<g clip-path="url(#racket)" stroke="#d8ccb0" stroke-width=".8" opacity=".6"><clipPath id="racket"><ellipse cx="0" cy="-110" rx="39" ry="55"/></clipPath>${Array.from({ length: 16 }, (_, i) => `<line x1="${-40 + i * 5.3}" y1="-170" x2="${-40 + i * 5.3}" y2="-50"/><line x1="-45" y1="${-165 + i * 7}" x2="45" y2="${-165 + i * 7}"/>`).join('')}</g>`,
+  `<path d="M-8 -52 L-5 70 L5 70 L8 -52 Z" fill="#6a4424" stroke="${INK}"/><rect x="-6" y="20" width="12" height="52" fill="#2a1a10"/></g>`,
+  `<path d="M170 140 Q150 150 152 175 Q158 196 190 196 Q222 196 228 175 Q230 150 210 140 Z" fill="#1e1a17" stroke="${INK}" stroke-width="1.5"/><ellipse cx="190" cy="196" rx="52" ry="9" fill="#141110" stroke="${INK}"/><path d="M156 182 Q190 190 224 182" stroke="#3a1414" stroke-width="5" fill="none"/>`,
+  `<path d="M300 142 C290 220 318 280 300 380 L326 384 C342 290 316 220 322 142 Z" fill="#6a241c" stroke="${INK}" stroke-width="1.2"/><path d="M302 360 L326 364 M300 340 L327 344" stroke="#c8a058" stroke-width="3"/>${Array.from({ length: 7 }, (_, i) => `<line x1="${301 + i * 4}" y1="${381 + i * .5}" x2="${299 + i * 4}" y2="${396}" stroke="#6a241c" stroke-width="1.5"/>`).join('')}`,
+  ].join('')),
+  // 小壁灯
+  `<g transform="translate(830 175)"><rect x="-6" y="-14" width="12" height="28" rx="3" fill="url(#brassH)" stroke="${INK}"/><path d="M0 0 Q14 0 14 -18" stroke="url(#brassH)" stroke-width="4" fill="none"/><path d="M4 -18 L24 -18 L20 -42 L8 -42 Z" fill="#e8d0a0" stroke="${INK}"/></g>`,
+].join('');
+
+// ---------------- 右墙：书架 ----------------
+const boards = [-40, 128, 296, 464, 632, 800, 980];
+function shelfRow(x0: number, x1: number, top: number, base: number, row: number) {
+  let s = '', x = x0;
+  while (x < x1 - 14) {
+    const r = rnd(), room = base - top;
+    if (r < .05) { // 横着的一摞
+      let y = base; const w = 70 + rnd() * 40;
+      for (let i = 0; i < 2 + rnd() * 3; i++) { const h = 9 + rnd() * 9, dx = (rnd() - .5) * 8; y -= h; s += `<rect x="${f(x + dx)}" y="${f(y)}" width="${f(w - i * 4)}" height="${f(h)}" fill="${pick(LEATHER)}" stroke="${INK}" stroke-width=".8"/><line x1="${f(x + dx + 6)}" y1="${f(y + h / 2)}" x2="${f(x + dx + w - i * 4 - 6)}" y2="${f(y + h / 2)}" stroke="#c29a4c" stroke-width=".8" opacity=".6"/>`; }
+      x += w + 6; continue;
+    }
+    if (r < .085) { // 摆件：瓶子、小盒子、石膏像
+      const k = rnd();
+      if (k < .35) s += `<path d="M${f(x + 6)} ${base} L${f(x + 6)} ${base - 40} Q${f(x + 6)} ${base - 52} ${f(x + 12)} ${base - 56} L${f(x + 12)} ${base - 70} L${f(x + 18)} ${base - 70} L${f(x + 18)} ${base - 56} Q${f(x + 24)} ${base - 52} ${f(x + 24)} ${base - 40} L${f(x + 24)} ${base} Z" fill="${pick(['#1e3024', '#3a1a10', '#22263a'])}" stroke="${INK}"/><path d="M${f(x + 9)} ${base - 42} L${f(x + 9)} ${base - 8}" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>`;
+      else if (k < .7) s += `<rect x="${f(x + 2)}" y="${base - 34}" width="44" height="34" fill="#3a2414" stroke="${INK}"/><rect x="${f(x + 18)}" y="${base - 22}" width="12" height="5" fill="url(#brassH)"/>`;
+      else s += `<path d="M${f(x)} ${base} L${f(x + 40)} ${base} L${f(x + 36)} ${base - 22} Q${f(x + 34)} ${base - 34} ${f(x + 26)} ${base - 38} Q${f(x + 34)} ${base - 54} ${f(x + 28)} ${base - 70} Q${f(x + 18)} ${base - 82} ${f(x + 10)} ${base - 68} Q${f(x + 6)} ${base - 54} ${f(x + 14)} ${base - 38} Q${f(x + 6)} ${base - 34} ${f(x + 4)} ${base - 22} Z" fill="#cfc2a4" stroke="${INK}"/>`;
+      x += 52; continue;
+    }
+    if (r < .11) { x += 6 + rnd() * 14; continue; }
+    const w = 11 + rnd() * 21, h = Math.min(room - 8, 92 + rnd() * 56), c = pick(LEATHER);
+    const lean = rnd() < .05 && x > x0 + 20;
+    let book = `<rect x="0" y="${f(-h)}" width="${f(w)}" height="${f(h)}" fill="${c}" stroke="${INK}" stroke-width=".9"/>`
+      + `<rect x="0" y="${f(-h)}" width="${f(w * .3)}" height="${f(h)}" fill="#fff" opacity=".06"/><rect x="${f(w * .7)}" y="${f(-h)}" width="${f(w * .3)}" height="${f(h)}" fill="#000" opacity=".25"/>`;
+    for (const y of [.08, .12, .3, .7, .88, .92]) book += `<line x1="1.5" y1="${f(-h * (1 - y))}" x2="${f(w - 1.5)}" y2="${f(-h * (1 - y))}" stroke="#c29a4c" stroke-width=".9" opacity=".7"/>`;
+    if (rnd() < .45) book += `<rect x="2" y="${f(-h * .64)}" width="${f(w - 4)}" height="${f(h * .16)}" fill="${pick(['#140c08', '#6a1a14', '#c8b88a'])}" opacity=".8"/>`;
+    s += `<g transform="translate(${f(x + (lean ? h * .2 : 0))} ${base}) rotate(${lean ? -12 : 0} ${f(w)} 0)">${book}</g>`;
+    x += w + .6 + (lean ? h * .22 : 0);
+  }
+  return s;
+}
+// 唱片：音乐剧，竖着插在第三层左边
+function records(x0: number, x1: number, top: number, base: number) {
+  let s = '', x = x0;
+  while (x < x1) {
+    const w = 3 + rnd() * 2.5, h = base - top - 18 - rnd() * 4;
+    s += `<rect x="${f(x)}" y="${f(base - h)}" width="${f(w)}" height="${f(h)}" fill="${pick(['#1a1410', '#3a2a1e', '#6a4a2a', '#2a2620', '#7a2a1e', '#c8b88a', '#2a3a3a'])}" stroke="${INK}" stroke-width=".4"/>`;
+    x += w + .3;
+  }
+  return s;
+}
+const shelf = [
+  `<rect x="0" y="-120" width="760" height="1240" fill="url(#wallpaper)"/><rect x="0" y="-120" width="760" height="70" fill="#22140a"/>`,
+  `<rect x="10" y="-60" width="700" height="1060" fill="#140b06" stroke="${INK}" stroke-width="2"/>`,
+  spot('shelf', [16, -50, 690, 1040], boards.slice(0, -1).map((y, i) => shelfRow(i === 2 ? 300 : 24, 690, y + 14, boards[i + 1], i)).join('')),
+  spot('records', [20, 304, 276, 166], records(26, 290, boards[2] + 14, boards[3])),
+  // 凸出来的那本：比两边的书往外多出一截，侧面露出来，书脊上写着“勿动”
+  lang === 'zh' ? spot('secret', [122, 140, 62, 162], `<rect x="146" y="150" width="34" height="146" fill="#000" opacity=".6" filter="url(#soft)"/>`
+    + `<path d="M130 152 L140 146 L140 292 L130 296 Z" fill="#c9b48a" stroke="${INK}"/>`
+    + `<rect x="140" y="146" width="30" height="146" fill="#6e1c16" stroke="${INK}" stroke-width="1.2"/><rect x="140" y="146" width="9" height="146" fill="#fff" opacity=".08"/>`
+    + [158, 164, 272, 278].map(y => `<line x1="142" y1="${y}" x2="168" y2="${y}" stroke="#c29a4c" stroke-width="1.2"/>`).join('')
+    + `<text x="155" y="198" font-size="17" fill="#e8d6a8" text-anchor="middle" writing-mode="tb" font-family="'LXGW WenKai', serif" letter-spacing="4">勿动</text>`) : '',
+  ...boards.map(y => `<rect x="10" y="${y}" width="700" height="14" fill="#4a2c18" stroke="${INK}" stroke-width="1.2"/><line x1="10" y1="${y + 3}" x2="710" y2="${y + 3}" stroke="#a07850" stroke-opacity=".35"/>`),
+  `<rect x="0" y="-80" width="720" height="24" fill="#3a2214" stroke="${INK}" stroke-width="1.5"/>`,
+  `<rect x="0" y="-120" width="760" height="1240" fill="url(#deep)" pointer-events="none"/>`,
+].join('');
+
+// ---------------- 桌面（从正上方画，上边是靠墙的一侧） ----------------
+const grainLines = Array.from({ length: 70 }, () => { const y = rnd() * 410; let d = `M0 ${f(y)}`; for (let x = 0; x <= 825; x += 25) d += `L${x} ${f(y + Math.sin(x / 90 + y) * 3)}`; return `<path d="${d}" stroke="#1c0e06" stroke-width="${f(.6 + rnd() * 1.6)}" opacity="${f(.15 + rnd() * .35)}" fill="none"/>`; }).join('');
+const shadow = (x: number, y: number, rx: number, ry: number, o = .55) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o}" filter="url(#soft)"/>`;
+const sheet = (x: number, y: number, r: number, w: number, h: number, inner = '') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w / 2 + 3}" y="${-h / 2 + 4}" width="${w}" height="${h}" fill="#000" opacity=".35" filter="url(#soft)"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#dcc89c" stroke="#7a6440" stroke-width=".8"/>${inner}<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="url(#age)"/></g>`;
+const mapW = 400, mapH = 236;
+const deskTop = [
+  `<rect width="825" height="410" fill="#4a2c17"/>${grainLines}`,
+  `<rect x="3" y="3" width="819" height="404" fill="none" stroke="#8a6040" stroke-opacity=".5" stroke-width="2"/>`,
+  `<rect x="40" y="32" width="745" height="346" fill="#22382a" stroke="${INK}" stroke-width="1.5"/><rect x="48" y="40" width="729" height="330" fill="none" stroke="#b0904c" stroke-opacity=".6" stroke-width="1.4"/><rect x="53" y="45" width="719" height="320" fill="none" stroke="#b0904c" stroke-opacity=".35" stroke-dasharray="2 3"/>`,
+  `<rect x="40" y="32" width="745" height="346" fill="url(#leatherWear)"/>`,
+  // 立着的东西的影子：台灯在右后方，影子往左前方拖
+  shadow(660, 92, 80, 22), shadow(80, 82, 120, 34), shadow(196, 40, 30, 10), shadow(476, 62, 40, 13), shadow(746, 250, 64, 20), shadow(360, 26, 90, 12),
+  // 照片和信
+  sheet(108, 122, 18, 66, 86, `<rect x="-27" y="-37" width="54" height="62" fill="#5a4430"/><path d="M-27 25 L-27 0 Q-12 -14 0 -6 Q12 -22 27 -4 L27 25Z" fill="#8a7050"/>`),
+  sheet(150, 106, -9, 78, 60, `<rect x="-33" y="-24" width="66" height="44" fill="#6a5238"/><circle cx="0" cy="-4" r="11" fill="#a89070"/><path d="M-14 20 Q0 2 14 20Z" fill="#a89070"/>`),
+  sheet(128, 282, 9, 118, 164, scrawl(-48, -66, 48, 70, 9)),
+  sheet(160, 252, -13, 118, 164, scrawl(-48, -70, 48, 72, 9)),
+  // 烟斗
+  `<g transform="translate(262 128) rotate(-24)"><rect x="-10" y="-6" width="30" height="30" fill="#000" opacity=".4" filter="url(#soft)"/><path d="M-14 -14 Q-16 14 0 16 Q16 14 14 -14 Z" fill="#3a1e0e" stroke="${INK}"/><ellipse cx="0" cy="-14" rx="14" ry="5" fill="#120804" stroke="${INK}"/><path d="M12 4 Q50 6 86 -4 L88 2 Q50 13 12 12 Z" fill="#2a160a" stroke="${INK}"/><path d="M70 -2 L90 -6 L92 1 L72 5 Z" fill="#0a0a0a"/></g>`,
+  // 地图：食案卷宗的入口
+  spot('map', [196, 68, 430, 268], [`<g transform="translate(410 198) rotate(-3)">`,
+  `<rect x="${-mapW / 2 + 6}" y="${-mapH / 2 + 8}" width="${mapW}" height="${mapH}" fill="#000" opacity=".5" filter="url(#soft)"/>`,
+  `<rect x="${-mapW / 2}" y="${-mapH / 2}" width="${mapW}" height="${mapH}" fill="#d6c294" stroke="#6a5432"/>`,
+  `<rect x="${-mapW / 2 + 10}" y="${-mapH / 2 + 10}" width="${mapW - 20}" height="${mapH - 20}" fill="#a9b4a6" opacity=".7"/>`,
+  `<g transform="translate(${-mapW / 2 + 10} ${-mapH / 2 + 10})">${await worldMap([0, 0, mapW - 20, mapH - 20])}</g>`,
+  `<rect x="${-mapW / 2 + 10}" y="${-mapH / 2 + 10}" width="${mapW - 20}" height="${mapH - 20}" fill="none" stroke="#3b2816" stroke-width="1.2"/>`,
+  ...[-100, 0, 100].map(x => `<line x1="${x}" y1="${-mapH / 2}" x2="${x}" y2="${mapH / 2}" stroke="#4a3418" stroke-opacity=".3" stroke-width="1.5"/><line x1="${x + 2}" y1="${-mapH / 2}" x2="${x + 2}" y2="${mapH / 2}" stroke="#fff4d8" stroke-opacity=".25"/>`),
+  `<line x1="${-mapW / 2}" y1="0" x2="${mapW / 2}" y2="0" stroke="#4a3418" stroke-opacity=".3" stroke-width="1.5"/><line x1="${-mapW / 2}" y1="2" x2="${mapW / 2}" y2="2" stroke="#fff4d8" stroke-opacity=".25"/>`,
+  `<g transform="translate(160 -82)" stroke="#3b2816" fill="#3b2816"><circle r="16" fill="none"/><path d="M0 -22 L4 0 L0 22 L-4 0Z M-22 0 L0 4 L22 0 L0 -4Z" opacity=".75"/></g>`,
+  `<rect x="${-mapW / 2}" y="${-mapH / 2}" width="${mapW}" height="${mapH}" fill="url(#age)"/>`,
+  `<path d="M${mapW / 2} ${mapH / 2 - 34} L${mapW / 2} ${mapH / 2} L${mapW / 2 - 40} ${mapH / 2} Q${mapW / 2 - 12} ${mapH / 2 - 10} ${mapW / 2} ${mapH / 2 - 34}Z" fill="#000" opacity=".22"/></g>`,
+  // 放大镜压在地图上
+  `<g transform="translate(548 172) rotate(32)"><circle cx="8" cy="10" r="42" fill="#000" opacity=".35" filter="url(#soft)"/><rect x="40" y="2" width="90" height="16" rx="7" fill="#000" opacity=".35" filter="url(#soft)"/><circle r="40" fill="#fff8e0" opacity=".14"/><path d="M-26 -22 A34 34 0 0 1 10 -34" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><circle r="40" fill="none" stroke="url(#brassH)" stroke-width="6"/><circle r="40" fill="none" stroke="${INK}" stroke-width=".8"/><rect x="40" y="-5" width="14" height="10" fill="url(#brassH)" stroke="${INK}"/><rect x="54" y="-6" width="70" height="12" rx="6" fill="#2a160a" stroke="${INK}"/></g>`,
+  ].join('')),
+  // 信封和火漆
+  `<g transform="translate(700 96) rotate(8)"><rect x="-54" y="-28" width="116" height="68" fill="#000" opacity=".35" filter="url(#soft)"/><rect x="-58" y="-34" width="116" height="68" fill="#ccb48a" stroke="#7a6440"/><path d="M-58 -34 L0 6 L58 -34" fill="none" stroke="#8a7048"/><circle cx="0" cy="6" r="10" fill="#8a1f1a" stroke="#4a0e0a"/><circle cx="0" cy="6" r="5" fill="none" stroke="#c0483a"/><rect x="34" y="-28" width="16" height="20" fill="#7a3a2a" opacity=".7"/></g>`,
+  // 摊开的笔记本、钢笔和红丝带
+  spot('notebook', [442, 236, 310, 170], [
+  `<g transform="translate(590 336) rotate(-5)"><rect x="-136" y="-82" width="284" height="180" fill="#000" opacity=".45" filter="url(#soft)"/>`,
+  `<rect x="-140" y="-90" width="280" height="180" rx="6" fill="#4a2414" stroke="${INK}"/>`,
+  `<rect x="-132" y="-83" width="131" height="166" fill="#e2d1a6" stroke="#8a7450" stroke-width=".8"/><rect x="1" y="-83" width="131" height="166" fill="#e2d1a6" stroke="#8a7450" stroke-width=".8"/>`,
+  `<rect x="-24" y="-83" width="48" height="166" fill="url(#gutter)"/>`,
+  scrawl(-122, -70, -12, 70, 10), scrawl(12, -70, 120, -6, 10),
+  `<g stroke="#2b2630" fill="none" stroke-width="1" opacity=".7"><path d="M22 10 L60 10 L60 60 L22 60Z"/><path d="M22 60 L42 30 L60 60 M70 20 L112 20 M70 34 L104 34 M70 48 L110 48"/></g>`,
+  `<path d="M-2 83 L-4 120 L2 112 L6 120 L4 83" fill="#8a1f1a"/>`,
+  `<rect x="-132" y="-83" width="264" height="166" fill="url(#age)"/></g>`,
+  `<g transform="translate(690 330) rotate(-38)"><rect x="-56" y="0" width="100" height="10" rx="5" fill="#000" opacity=".4" filter="url(#soft)"/><rect x="-60" y="-5" width="96" height="10" rx="5" fill="#0d0d10" stroke="#000"/><rect x="-60" y="-4" width="96" height="3" rx="1.5" fill="#fff" opacity=".18"/><rect x="2" y="-5.5" width="5" height="11" fill="url(#brassH)"/><path d="M-60 -4 L-82 0 L-60 4 Z" fill="url(#brassH)" stroke="${INK}" stroke-width=".6"/></g>`,
+  ].join('')),
+  // 怀表和表链
+  `<g transform="translate(306 352)"><circle cx="4" cy="6" r="26" fill="#000" opacity=".45" filter="url(#soft)"/><path d="M0 -24 C30 -40 70 -10 86 20 C96 40 120 36 128 26" stroke="url(#brassH)" stroke-width="2.5" stroke-dasharray="3 1.5" fill="none"/><rect x="-4" y="-32" width="8" height="9" rx="2" fill="url(#brassH)" stroke="${INK}"/><circle r="25" fill="url(#brassR)" stroke="${INK}"/><circle r="20" fill="#eadfc4" stroke="#6a5024"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return `<line x1="${f(Math.cos(a) * 15)}" y1="${f(Math.sin(a) * 15)}" x2="${f(Math.cos(a) * 18)}" y2="${f(Math.sin(a) * 18)}" stroke="${INK}" stroke-width="1"/>`; }).join('')}<path d="M0 0 L8 -8 M0 0 L-2 -14" stroke="${INK}" stroke-width="1.4"/></g>`,
+  // 眼镜
+  `<g transform="translate(408 362) rotate(-8)" fill="none"><circle cx="-18" cy="3" r="15" fill="#000" opacity=".25" filter="url(#soft)"/><circle cx="-18" r="14" stroke="url(#brassH)" stroke-width="2.4"/><circle cx="18" r="14" stroke="url(#brassH)" stroke-width="2.4"/><circle cx="-18" r="14" fill="#fff" opacity=".08"/><circle cx="18" r="14" fill="#fff" opacity=".08"/><path d="M-5 -2 Q0 -8 5 -2" stroke="url(#brassH)" stroke-width="2"/><path d="M-32 -2 L-58 -12 M32 -2 L54 -16" stroke="url(#brassH)" stroke-width="1.6"/></g>`,
+  // 铅笔、火柴盒
+  `<g transform="translate(232 340) rotate(28)"><rect x="-50" y="-3.5" width="88" height="7" fill="#a87a44" stroke="${INK}" stroke-width=".6"/><path d="M38 -3.5 L52 0 L38 3.5 Z" fill="#dcb88a" stroke="${INK}" stroke-width=".6"/><path d="M48 -1 L52 0 L48 1Z" fill="#222"/></g>`,
+  `<g transform="translate(92 356) rotate(-12)"><rect x="-22" y="-14" width="48" height="32" fill="#000" opacity=".4" filter="url(#soft)"/><rect x="-24" y="-16" width="48" height="32" fill="#7a2a1c" stroke="${INK}"/><rect x="-16" y="-9" width="32" height="18" fill="#d8c69c"/><path d="M-8 0 L8 0 M0 -5 L0 5" stroke="#7a2a1c" stroke-width="2"/><line x1="30" y1="-10" x2="62" y2="-4" stroke="#c8a878" stroke-width="2"/><circle cx="62" cy="-4" r="2.5" fill="#2a120a"/></g>`,
+  // 茶杯底下的水渍
+  `<ellipse cx="610" cy="236" rx="26" ry="24" fill="none" stroke="#1a0f08" stroke-opacity=".35" stroke-width="3"/>`,
+].join('');
+
+// ---------------- 桌上立着的东西：正面画，底边贴着桌面 ----------------
+const books = (() => {
+  let s = '', y = 150;
+  const list = [[190, 26, 0], [176, 22, 1], [184, 18, 0], [160, 28, 1], [150, 20, 0]] as const;
+  list.forEach(([w, h, fore], i) => {
+    const x = 105 - w / 2 + (rnd() - .5) * 14, c = LEATHER[(i * 5 + 3) % LEATHER.length];
+    y -= h;
+    s += `<rect x="${f(x)}" y="${y}" width="${w}" height="${h}" fill="${fore ? '#d8c69a' : c}" stroke="${INK}" stroke-width="1"/>`;
+    if (fore) s += `<rect x="${f(x)}" y="${y}" width="${w}" height="3" fill="${c}"/><rect x="${f(x)}" y="${y + h - 3}" width="${w}" height="3" fill="${c}"/>` + Array.from({ length: 4 }, (_, k) => `<line x1="${f(x + 3)}" y1="${f(y + 6 + k * (h - 10) / 4)}" x2="${f(x + w - 3)}" y2="${f(y + 6 + k * (h - 10) / 4)}" stroke="#8a7450" stroke-width=".5"/>`).join('');
+    else s += `<line x1="${f(x + 14)}" y1="${y + 4}" x2="${f(x + 14)}" y2="${y + h - 4}" stroke="#c29a4c" stroke-width="1.2" opacity=".7"/><line x1="${f(x + w - 14)}" y1="${y + 4}" x2="${f(x + w - 14)}" y2="${y + h - 4}" stroke="#c29a4c" stroke-width="1.2" opacity=".7"/><rect x="${f(x + w * .35)}" y="${y + h * .3}" width="${f(w * .3)}" height="${f(h * .4)}" fill="#140c08" opacity=".7"/>`;
+    s += `<rect x="${f(x)}" y="${y}" width="${w}" height="${h}" fill="url(#shadeV)"/>`;
+  });
+  return `<path d="M${105 - 70} ${y} L${105 + 75} ${y} L${105 + 66} ${y - 12} L${105 - 62} ${y - 12} Z" fill="#3a2a1a" stroke="${INK}"/>` + s;
+})();
+const sprites = [
+  // [x 中心, z, 宽, 高, 内容]
+  [480, 70, 210, 150, books],
+  [600, 30, 70, 175, `<ellipse cx="35" cy="172" rx="33" ry="5" fill="url(#brassH)" stroke="${INK}"/><path d="M4 170 Q6 160 35 159 Q64 160 66 170Z" fill="url(#brassH)" stroke="${INK}"/><circle cx="62" cy="158" r="8" fill="none" stroke="url(#brassH)" stroke-width="3"/><rect x="25" y="140" width="20" height="20" fill="url(#brassH)" stroke="${INK}"/><rect x="27" y="62" width="16" height="80" fill="#e8dcc0" stroke="${INK}" stroke-width=".8"/><path d="M27 64 Q24 80 27 88 M43 66 Q46 74 43 80" stroke="#e8dcc0" stroke-width="3" fill="none"/><rect x="35" y="62" width="8" height="80" fill="#000" opacity=".12"/><line x1="35" y1="62" x2="35" y2="54" stroke="#111" stroke-width="1.2"/><circle cx="35" cy="38" r="22" fill="url(#flameGlow)"/><path d="M35 26 Q42 44 35 56 Q28 44 35 26Z" fill="#ffe8a8"/><path d="M35 40 Q38 48 35 54 Q32 48 35 40Z" fill="#fff8e0"/>`],
+  [880, 55, 110, 200, `<path d="M56 150 C62 110 74 60 98 8 C90 40 84 70 74 110 Z" fill="#e6ddc6" stroke="#6a5a40" stroke-width=".8"/><path d="M57 150 C64 100 80 50 98 8" stroke="#8a7a5a" fill="none"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${f(60 + i * 3.6)} ${f(130 - i * 12)} l${f(10 + i * .3)} -7" stroke="#b8ac90" stroke-width=".6"/>`).join('')}<path d="M30 200 L30 176 Q30 162 44 160 L44 150 L66 150 L66 160 Q80 162 80 176 L80 200 Z" fill="#141c24" stroke="${INK}"/><rect x="42" y="146" width="26" height="6" fill="url(#brassH)"/><path d="M36 176 Q36 166 46 164" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>`],
+  [760, 18, 160, 110, `<rect x="16" y="20" width="128" height="80" fill="#3a2414" stroke="${INK}"/><rect x="36" y="8" width="50" height="70" fill="#d8c69a" stroke="#7a6440" transform="rotate(-6 60 40)"/><rect x="78" y="14" width="56" height="64" fill="#c8b48a" stroke="#7a6440" transform="rotate(5 100 40)"/><path d="M10 104 L10 62 Q30 56 40 64 Q56 52 80 60 Q104 52 120 64 Q130 56 150 62 L150 104 Z" fill="#4a2c18" stroke="${INK}"/><rect x="4" y="100" width="152" height="10" fill="#3a2414" stroke="${INK}"/>`],
+  [1150, 240, 140, 84, `<path d="M70 18 Q60 8 70 -2 M84 20 Q94 10 84 0" stroke="#e8dcc0" stroke-opacity=".3" stroke-width="2" fill="none"/><ellipse cx="70" cy="74" rx="64" ry="10" fill="#e6dfcc" stroke="${INK}"/><ellipse cx="70" cy="72" rx="40" ry="5" fill="#cfc6b0"/><path d="M34 40 L42 70 Q70 78 98 70 L106 40 Z" fill="#ece5d2" stroke="${INK}"/><path d="M37 50 Q70 58 103 50" stroke="#3a5a7a" stroke-width="3" fill="none"/><path d="M104 46 Q124 46 120 58 Q116 66 100 64" stroke="#ece5d2" stroke-width="5" fill="none"/><path d="M104 46 Q124 46 120 58 Q116 66 100 64" stroke="${INK}" stroke-width=".6" fill="none"/><ellipse cx="70" cy="40" rx="36" ry="7" fill="#ece5d2" stroke="${INK}"/><ellipse cx="70" cy="41" rx="31" ry="5" fill="#4a2410"/><path d="M98 44 L118 30" stroke="url(#brassH)" stroke-width="2.5"/><path d="M42 44 L46 66" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>`],
+  [1070, 80, 190, 232, `<ellipse cx="95" cy="225" rx="62" ry="7" fill="url(#brassH)" stroke="${INK}"/><path d="M38 224 Q42 206 95 203 Q148 206 152 224Z" fill="url(#brassH)" stroke="${INK}"/><rect x="90" y="116" width="10" height="90" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/><rect x="86" y="150" width="18" height="6" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/><rect x="86" y="184" width="18" height="6" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/><path d="M140 112 L140 162" stroke="url(#brassH)" stroke-width="1.5" stroke-dasharray="2 1.5"/><circle cx="140" cy="166" r="4" fill="url(#brassH)"/><path d="M16 112 Q16 60 95 56 Q174 60 174 112 Z" fill="url(#glassG)" stroke="${INK}" stroke-width="1.5"/><path d="M30 96 Q34 70 90 64" stroke="#bfe8c8" stroke-opacity=".45" stroke-width="3" fill="none"/><ellipse cx="95" cy="112" rx="79" ry="9" fill="#fff0c0" stroke="url(#brassH)" stroke-width="3"/><circle cx="16" cy="108" r="6" fill="url(#brassH)" stroke="${INK}"/><circle cx="174" cy="108" r="6" fill="url(#brassH)" stroke="${INK}"/>`],
+] as const;
+const DESK_Y = 485;
+
+// ---------------- 地板、桌子正面 ----------------
+const floor = `<rect width="1500" height="900" fill="#2a1a0e"/>` + Array.from({ length: 16 }, (_, i) => `<line x1="${i * 95}" y1="0" x2="${i * 95}" y2="900" stroke="#120904" stroke-width="2"/>`).join('')
+  + `<rect x="120" y="60" width="1200" height="800" fill="#4a1812"/><rect x="140" y="80" width="1160" height="760" fill="none" stroke="#1d2433" stroke-width="18"/><rect x="170" y="110" width="1100" height="700" fill="none" stroke="#a88448" stroke-width="3"/>`;
+const apron = `<rect width="825" height="200" fill="#3a2212"/><rect width="825" height="24" fill="#4e3018" stroke="${INK}" stroke-width="1.5"/><line x1="0" y1="5" x2="825" y2="5" stroke="#a87a50" stroke-opacity=".4"/>`
+  + [[12, 236], [254, 317], [583, 230]].map(([x, w]) => `<rect x="${x}" y="32" width="${w}" height="70" fill="#4a2c16" stroke="${INK}" stroke-width="1.5"/><rect x="${x + 6}" y="38" width="${w - 12}" height="58" fill="none" stroke="#120904" stroke-opacity=".6"/><rect x="${x + w / 2 - 22}" y="60" width="44" height="8" rx="4" fill="url(#brassH)" stroke="${INK}"/><rect x="${x + w / 2 - 6}" y="52" width="12" height="16" rx="2" fill="url(#brassH)" opacity=".7"/>`).join('')
+  + `<rect x="254" y="110" width="317" height="90" fill="#0e0704"/>`;
+
+// ---------------- 椅背：只在画面最下方露出一截 ----------------
+const q = (t: number) => [(1 - t) ** 2 * 470 + 2 * (1 - t) * t * 800 + t * t * 1130, (1 - t) ** 2 * 878 + 2 * (1 - t) * t * 812 + t * t * 878];
+const chair = `<path d="M330 1000 Q320 940 380 922 Q440 912 470 940 L470 1000Z M1270 1000 Q1280 940 1220 922 Q1160 912 1130 940 L1130 1000Z" fill="url(#leatherG)" stroke="${INK}" stroke-width="3"/>`
+  + `<path d="M470 1000 L470 900 Q470 876 500 872 Q800 800 1100 872 Q1130 876 1130 900 L1130 1000Z" fill="url(#leatherG)" stroke="${INK}" stroke-width="3"/>`
+  + `<clipPath id="back"><path d="M470 1000 L470 900 Q470 876 500 872 Q800 800 1100 872 Q1130 876 1130 900 L1130 1000Z"/></clipPath><g clip-path="url(#back)">`
+  + Array.from({ length: 9 }, (_, i) => { const x = 480 + i * 80; return `<path d="M${x} 880 L${x + 40} 940 L${x} 1000 M${x + 40} 940 L${x + 80} 880" stroke="#120604" stroke-width="2" opacity=".7" fill="none"/>`; }).join('')
+  + Array.from({ length: 9 }, (_, i) => `<circle cx="${520 + i * 80}" cy="940" r="5" fill="#1a0a04"/><circle cx="${519 + i * 80}" cy="938" r="2" fill="#a06a40" opacity=".6"/>`).join('')
+  + `<path d="M470 900 Q800 826 1130 900" stroke="#c08860" stroke-opacity=".35" stroke-width="10" fill="none"/></g>`
+  + Array.from({ length: 30 }, (_, i) => { const [x, y] = q(.02 + i * .0328); return `<circle cx="${f(x)}" cy="${f(y + 8)}" r="3" fill="url(#brassR)"/>`; }).join('');
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{t.site}</title>
+<link rel="icon" href="data:,">
+<style is:global>
+  html, body { margin: 0; height: 100%; background: #0b0705; overflow: hidden; }
+  .view { position: fixed; inset: 0; overflow: hidden; }
+  .fit { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; }
+  .stage { position: absolute; inset: 0; perspective: 900px; perspective-origin: 800px 100px; overflow: hidden; }
+  .world { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(0); }
+  .world > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; }
+  .over { position: absolute; inset: 0; pointer-events: none; }
+  .multiply { mix-blend-mode: multiply; }
+  a[data-spot] { cursor: pointer; outline: none; }
+  .ring { fill: #000; fill-opacity: 0; stroke: #c8302a; stroke-width: 3; stroke-dasharray: 14 7; stroke-linecap: round; stroke-opacity: 0; transition: stroke-opacity .2s; }
+  a[data-spot]:hover .ring, a[data-spot]:focus-visible .ring { stroke-opacity: .85; }
+  body.near a[data-spot] .ring { stroke-opacity: 0; }
+  body { font-family: 'Courier Prime', monospace; color: #2a2118; }
+  html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
+  html[lang=zh] .card h2 { font-family: 'Noto Serif SC', serif; font-weight: 700; }
+  html[lang=zh] .card p { font-size: 19px; } html[lang=zh] .btn { font-size: 17px; }
+  .card { position: fixed; z-index: 3; right: 24px; top: 50%; transform: translateY(-50%) rotate(1deg); width: 320px; box-sizing: border-box; padding: 26px 26px 20px; background: #e8dcbc; box-shadow: 2px 6px 22px #000a; }
+  .card[hidden] { display: none; }
+  .card h2 { margin: 0 0 8px; font-size: 24px; color: #8a1f1a; }
+  .card p { margin: 0 0 10px; font-size: 17px; line-height: 1.45; } .card .soon { color: #6b5f4f; font-size: 15px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { display: inline-block; padding: 9px 16px; min-height: 44px; box-sizing: border-box; background: #4a2c16; color: #f3e6c4; text-decoration: none; font-size: 16px; }
+  .btn.back { background: none; color: #2a2118; border: 2px solid #4a2c16; }
+  #chair { transition: none; transform-origin: 800px 1000px; }
+  @media (max-width: 899px) { .card { left: 12px; right: 12px; top: auto; bottom: 14px; width: auto; transform: rotate(.5deg); padding: 18px 18px 14px; } } .screen { mix-blend-mode: screen; } .soft-light { mix-blend-mode: soft-light; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  1.6 0 0 0 -.55"/></filter>
+    <pattern id="wallpaper" width="56" height="112" patternUnits="userSpaceOnUse">
+      <rect width="56" height="112" fill="#4c3a22"/><rect width="22" height="112" fill="#57442a"/><rect x="22" width="1.5" height="112" fill="#33261a"/>
+      <path d="M39 18 Q46 30 39 42 Q32 30 39 18Z M39 74 Q46 86 39 98 Q32 86 39 74Z" fill="#6a5534" opacity=".75"/><circle cx="11" cy="56" r="3" fill="#6a5534" opacity=".55"/>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e7a80"/><stop offset=".5" stop-color="#cfae82"/><stop offset=".8" stop-color="#eaa25e"/><stop offset="1" stop-color="#c2703e"/></linearGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat" gradientTransform="scale(.18 1)"><stop offset="0" stop-color="#3a120c"/><stop offset=".5" stop-color="#6a2418"/><stop offset="1" stop-color="#3a120c"/></linearGradient>
+    <linearGradient id="brassH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3c16"/><stop offset=".4" stop-color="#d8b062"/><stop offset=".6" stop-color="#a07832"/><stop offset="1" stop-color="#4a3010"/></linearGradient>
+    <radialGradient id="brassR" cx=".35" cy=".35"><stop offset="0" stop-color="#f0d080"/><stop offset=".6" stop-color="#a07832"/><stop offset="1" stop-color="#4a3010"/></radialGradient>
+    <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4a18"/><stop offset=".3" stop-color="#b8903e"/><stop offset=".5" stop-color="#7a5620"/><stop offset=".75" stop-color="#c49a48"/><stop offset="1" stop-color="#5a3c12"/></linearGradient>
+    <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a5c"/><stop offset=".45" stop-color="#16482e"/><stop offset="1" stop-color="#0b2618"/></linearGradient>
+    <linearGradient id="leatherG" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="820" y2="1000"><stop offset="0" stop-color="#5e2c18"/><stop offset="1" stop-color="#1e0c06"/></linearGradient>
+    <radialGradient id="leatherWear" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#5a7050" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+    <radialGradient id="age" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#5a3a14" stop-opacity="0"/><stop offset="1" stop-color="#5a3a14" stop-opacity=".45"/></radialGradient>
+    <linearGradient id="gutter" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#3a2410" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="shadeV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+    <radialGradient id="flameGlow"><stop offset="0" stop-color="#ffd890" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="view"><div class="fit" id="fit">
+  <div class="stage">
+    <div class="world">
+      <svg width="1340" height="1240" viewBox="-20 -120 1340 1240" style="transform: translate3d(-20px, -120px, 0)"><Fragment set:html={wall}/></svg>
+      <svg width="760" height="1240" viewBox="0 -120 760 1240" style="transform: translate3d(1300px, -120px, 0) rotateY(-90deg)"><Fragment set:html={shelf}/></svg>
+      <svg width="600" height="1240" viewBox="0 -120 600 1240" style="transform: translate3d(150px, -120px, 0) rotateY(90deg) translateX(-600px)"><rect x="0" y="-120" width="600" height="1240" fill="url(#wallpaper)"/><rect x="0" y="512" width="600" height="700" fill="#24160b"/><rect x="0" y="-120" width="600" height="1240" fill="#000" opacity=".55"/></svg>
+      <svg width="1500" height="900" viewBox="0 0 1500 900" style="transform: translate3d(100px, 903px, 0) rotateX(90deg)"><Fragment set:html={floor}/></svg>
+      <svg width="825" height="200" viewBox="0 0 825 200" style="transform: translate3d(390px, 485px, 410px)"><Fragment set:html={apron}/></svg>
+      <svg width="825" height="410" viewBox="0 0 825 410" style="transform: translate3d(390px, 485px, 0) rotateX(90deg)"><Fragment set:html={deskTop}/></svg>
+      {sprites.map(([x, z, w, h, body]) => (
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} overflow="visible" style={`transform: translate3d(${x - w / 2}px, ${DESK_Y - h}px, ${z}px)`}><Fragment set:html={body}/></svg>
+      ))}
+    </div>
+  </div>
+  <svg class="over" id="chair" viewBox="0 0 1600 1000"><Fragment set:html={chair}/></svg>
+  <svg class="over multiply" viewBox="0 0 1600 1000"><defs><radialGradient id="dark" cx="920" cy="520" fr="0" r="980" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6e8"/><stop offset=".32" stop-color="#e6cfa8"/><stop offset=".62" stop-color="#7a5a3c"/><stop offset="1" stop-color="#1c120a"/></radialGradient></defs><rect width="1600" height="1000" fill="url(#dark)"/></svg>
+  <svg class="over screen" viewBox="0 0 1600 1000">
+    <defs>
+      <radialGradient id="lampG" cx="1090" cy="420" r="460" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc878" stop-opacity=".55"/><stop offset=".4" stop-color="#b06a28" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="candleG" cx="550" cy="345" r="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb860" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="windowG" cx="610" cy="260" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd8a0" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#windowG)"/><rect width="1600" height="1000" fill="url(#candleG)"/><rect width="1600" height="1000" fill="url(#lampG)"/>
+  </svg>
+  <svg class="over soft-light" viewBox="0 0 1600 1000" style="opacity:.55"><rect width="1600" height="1000" filter="url(#grain)"/></svg>
+</div>
+</div>
+<div class="card" id="card" hidden role="dialog" aria-live="polite"></div>
+<script is:inline type="application/json" id="data" set:html={JSON.stringify({ t, spots })}></script>
+<script>import '../client/desk.js';</script>
+</body>
+</html>
