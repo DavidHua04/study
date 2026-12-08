@@ -12,6 +12,7 @@ export const text = {
       certs: ['墙上的证书', '学过的网课。'],
       gear: ['衣帽钩上的运动装备', '运动。'],
       secret: ['一本凸出来的书', '书脊上写着“勿动”。'],
+      namecard: ['一张名片', '学历、经历和简历，在主页上。'],
     },
     shelf: {
       title: '书架', desc: '喜欢、看过不止一遍的书。', back: '回到书房', close: '放回去', by: '作者', unknown: '作者不详',
@@ -38,6 +39,7 @@ export const text = {
       notebook: ['Notebook', 'Writing.'],
       certs: ['Certificates', 'Online courses.'],
       gear: ['Sports gear', 'Sports.'],
+      namecard: ['Calling card', 'Education, experience and my CV, on the homepage.'],
     },
     shelf: {
       title: 'Bookshelf', desc: 'Books I love and keep coming back to.', back: 'Back to the study', close: 'Put it back', by: 'By', unknown: 'Author unknown',
@@ -52,5 +54,7 @@ export const text = {
   },
 } as const;
 export const root = (lang: Lang) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + (lang === 'zh' ? 'zh/' : '');
+// 主页（简历）只有英文；本地开发时没有，直接去线上
+export const cv = () => (import.meta.env.DEV ? 'https://davidhua04.github.io' : '') + '/';
 // 本地开发时没有 /food/，直接去线上
 export const food = (lang: Lang) => (import.meta.env.DEV ? 'https://davidhua04.github.io' : '') + '/food/' + (lang === 'zh' ? 'zh/' : '');

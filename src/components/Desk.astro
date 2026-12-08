@@ -3,7 +3,7 @@
 // 坐标：x 向右、y 向下、z 朝向观者；背墙在 z = 0，眼睛对着 (800, 100)，透视距离 900。
 // 桌面高 y = 485，从墙边 z = 0 伸到 z = 410。
 import { worldMap } from '../lib/world';
-import { text, food, root, type Lang } from '../lib/text';
+import { text, food, root, cv, type Lang } from '../lib/text';
 const { lang } = Astro.props as { lang: Lang };
 const t = text[lang] as typeof text.zh;
 // 可以点的东西：p 是镜头推过去时对准的点（世界坐标），k 是最少推近多少
@@ -11,6 +11,8 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   // 带上 from=study，食案卷宗才知道要挂一条回书房的丝带
   map: { p: [800, 485, 198], go: food(lang) + '?from=study' },
   notebook: { p: [980, 485, 336] },
+  // 名片：去主页看简历
+  namecard: { p: [1058, 485, 172], go: cv() },
   certs: { p: [1070, 250, 0] },
   gear: { p: [245, 270, 0] },
   shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
@@ -234,6 +236,11 @@ const deskTop = [
   `<rect x="-132" y="-83" width="264" height="166" fill="url(#age)"/></g>`,
   `<g transform="translate(690 330) rotate(-38)"><rect x="-56" y="0" width="100" height="10" rx="5" fill="#000" opacity=".4" filter="url(#soft)"/><rect x="-60" y="-5" width="96" height="10" rx="5" fill="#0d0d10" stroke="#000"/><rect x="-60" y="-4" width="96" height="3" rx="1.5" fill="#fff" opacity=".18"/><rect x="2" y="-5.5" width="5" height="11" fill="url(#brassH)"/><path d="M-60 -4 L-82 0 L-60 4 Z" fill="url(#brassH)" stroke="${INK}" stroke-width=".6"/></g>`,
   ].join('')),
+  // 名片：主页的入口
+  spot('namecard', [606, 132, 126, 84], `<g transform="translate(668 172) rotate(8)"><rect x="-52" y="-27" width="112" height="64" fill="#000" opacity=".4" filter="url(#soft)"/><rect x="-56" y="-32" width="112" height="64" fill="#f0e6cc" stroke="#8a7450" stroke-width=".8"/><rect x="-51" y="-27" width="102" height="54" fill="none" stroke="#8a1f1a" stroke-width=".7" opacity=".7"/>`
+    + (lang === 'zh' ? `<text y="-2" font-size="17" fill="#2a1a0c" text-anchor="middle" font-family="'Noto Serif SC', serif" font-weight="700" letter-spacing="3">华祎恺</text><text y="15" font-size="9" fill="#5a4a36" text-anchor="middle" font-family="Georgia, serif" letter-spacing="1.5">DAVID HUA</text>`
+      : `<text y="0" font-size="15" fill="#2a1a0c" text-anchor="middle" font-family="Georgia, serif" font-weight="700" letter-spacing="1.5">David Hua</text>`)
+    + `<line x1="-22" y1="21" x2="22" y2="21" stroke="#8a1f1a" stroke-width=".6"/><rect x="-56" y="-32" width="112" height="64" fill="url(#age)"/></g>`),
   // 怀表和表链
   `<g transform="translate(306 352)"><circle cx="4" cy="6" r="26" fill="#000" opacity=".45" filter="url(#soft)"/><path d="M0 -24 C30 -40 70 -10 86 20 C96 40 120 36 128 26" stroke="url(#brassH)" stroke-width="2.5" stroke-dasharray="3 1.5" fill="none"/><rect x="-4" y="-32" width="8" height="9" rx="2" fill="url(#brassH)" stroke="${INK}"/><circle r="25" fill="url(#brassR)" stroke="${INK}"/><circle r="20" fill="#eadfc4" stroke="#6a5024"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return `<line x1="${f(Math.cos(a) * 15)}" y1="${f(Math.sin(a) * 15)}" x2="${f(Math.cos(a) * 18)}" y2="${f(Math.sin(a) * 18)}" stroke="${INK}" stroke-width="1"/>`; }).join('')}<path d="M0 0 L8 -8 M0 0 L-2 -14" stroke="${INK}" stroke-width="1.4"/></g>`,
   // 眼镜

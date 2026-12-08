@@ -11,7 +11,8 @@
 - 暗格（一本写着“勿动”的书）只在中文版。
 - 书架的书在 `src/data/books.yaml`，暗格卡片目录的网络小说在 `src/data/novels.yaml`，两个文件开头写着怎么加。页面分别是 `src/components/Shelf.astro`、`src/components/Drawer.astro`。
 - 唱片架的音乐剧和歌舞片在 `src/data/musicals.yaml`，`plays` 是听过的遍数，页面按它排序；页面是 `src/components/Records.astro`。
-- 带 `go` 的东西（地图、书架、唱片、暗格）点了先推到占满画面再走进去；从里面回来时地址是 `#map`、`#shelf`、`#records`、`#secret`，镜头先停在上面再拉远。
+- 带 `go` 的东西（地图、名片、书架、唱片、暗格）点了先推到占满画面再走进去；从里面回来时地址是 `#map`、`#namecard`、`#shelf`、`#records`、`#secret`，镜头先停在上面再拉远。
+- 桌上的名片通往主页 davidhua04.github.io（简历，只有英文）。
 - 地图上的住处取自食案卷宗发布的 `world.json`，取不到就用 `src/data/world.json`。
 
 ## 命令
