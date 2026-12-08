@@ -1,0 +1,117 @@
+---
+// 暗格里的卡片目录（只有中文版）。数据在 src/data/novels.yaml：一个抽屉一类，一行一张卡片“书名 | 作者”，一组就是回形针夹在一起的几张。
+import { parse } from 'yaml';
+import raw from '../data/novels.yaml?raw';
+import { text, root } from '../lib/text';
+const t = text.zh, d = t.drawer;
+type Card = { title: string; author?: string };
+const card = (line: string): Card => { const [title, author] = String(line).split(' | '); return { title: title.trim(), author: author?.trim() }; };
+// 一叠：{ 最上面那张: [夹在里面的] }，最上面那张可以是原作，也可以只是分类名
+const data = parse(raw) as Record<string, (string | Record<string, string[]>)[]>;
+const drawers = Object.entries(data).map(([name, list], i) => {
+  const items = (list ?? []).map(x => typeof x === 'object' && x ? Object.entries(x).flatMap(([h, v]) => [card(h), ...(v ?? []).map(card)]) : card(x));
+  return { name, id: `d${i}`, items, count: items.reduce((k, x) => k + (Array.isArray(x) ? x.length - (x[0].author ? 0 : 1) : 1), 0) };
+});
+const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
+// 卡片微微歪一点，每张固定
+const tilt = (str: string) => { let h = 0; for (const c of str) h = (h * 31 + c.codePointAt(0)!) | 0; return ((h % 100) / 100 * 1.6).toFixed(2); };
+const home = root('zh');
+---
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={d.desc}>
+<meta name="robots" content="noindex">
+<title>{d.title} · {t.site}</title>
+<link rel="icon" href="data:,">
+<style is:global>
+  html { background: #120b06; }
+  body { margin: 0; min-height: 100vh; color: #2a2118; font-family: 'LXGW WenKai', 'Noto Serif SC', serif;
+    background: radial-gradient(ellipse at 50% 10%, #5a3e2244, transparent 55%), #120b06; }
+  .top { display: flex; align-items: center; gap: 16px; padding: 14px 22px; }
+  .top a { color: #e8d6b0; text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .top a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top p { margin: 0 0 0 auto; color: #a89270; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto 60px; padding: 0 24px; }
+  /* 柜子：一排抽屉 */
+  .cabinet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px; background: linear-gradient(180deg, #5a3a1e, #3e2612); border: 1px solid #1a0e06; box-shadow: inset 0 2px 0 #8a6038, 0 20px 50px #000c; }
+  .cabinet h1 { grid-column: 1 / -1; margin: 0 0 4px; text-align: center; font: 700 20px/1.4 'Noto Serif SC', serif; letter-spacing: .3em; color: #e8d2a0; text-shadow: 0 1px 0 #000; }
+  .front { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 10px 14px; border: 0; cursor: pointer; font: inherit; color: inherit;
+    background: repeating-linear-gradient(92deg, #ffffff06 0 3px, #0000 3px 9px), linear-gradient(180deg, #7a5230, #5e3c1e); box-shadow: inset 0 0 0 1px #2a1608, inset 0 2px 0 #a07448, 0 3px 6px #000a; transition: transform .25s, box-shadow .25s; }
+  .front .label { min-width: 84px; padding: 6px 10px; text-align: center; background: #efe4c6; border: 3px solid #b8903e; box-shadow: inset 0 0 0 1px #6a4a18; font: 700 16px/1.3 'Noto Serif SC', serif; color: #3a2414; }
+  .front small { color: #e8d2a0; font-size: 13px; opacity: .8; text-align: center; }
+  .front .pull { width: 46px; height: 12px; border-radius: 0 0 20px 20px; background: linear-gradient(#e0c070, #8a6420); box-shadow: 0 2px 3px #000a; }
+  .front:hover, .front:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #2a1608, inset 0 2px 0 #a07448, 0 0 0 2px #f0c87888, 0 3px 6px #000a; }
+  .front[aria-pressed="true"] { transform: translateY(6px) scale(1.03); box-shadow: inset 0 0 0 1px #2a1608, 0 12px 20px #000d; }
+  /* 拉开的抽屉：从上往下看，卡片一张张立着 */
+  .tray { margin-top: 18px; padding: 22px 20px 26px; background: linear-gradient(#2a1a0c, #3a2614 30px), #3a2614; border: 10px solid #5e3c1e; border-top-width: 4px; box-shadow: inset 0 10px 24px #000c; }
+  .tray[hidden] { display: none; }
+  .tray h2 { margin: 0 0 16px; color: #e8d2a0; font: 700 18px/1.4 'Noto Serif SC', serif; letter-spacing: .2em; }
+  .tray h2 small { margin-left: 10px; font-weight: 400; font-size: 14px; letter-spacing: 0; opacity: .7; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
+  .card { position: relative; min-height: 92px; padding: 26px 16px 12px; box-sizing: border-box; transform: rotate(var(--r)); animation: in .35s ease both;
+    background: linear-gradient(#0000 0 22px, #c0392b66 22px 23px, #0000 23px), repeating-linear-gradient(#0000 0 23px, #6a8cb033 23px 24px), #f4ecd6; box-shadow: 0 2px 4px #0008; }
+  .card::before { content: ""; position: absolute; left: 50%; bottom: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #3a2614; box-shadow: inset 0 1px 2px #000; }
+  .card b { display: block; font-size: 17px; line-height: 1.45; font-weight: 400; color: #1e1812; }
+  .card i { display: block; margin-top: 4px; font-style: normal; font-size: 14px; color: #8a1f1a; }
+  @keyframes in { from { opacity: 0; transform: translateY(16px) rotate(var(--r)); } }
+  /* 回形针夹着的一叠：后面几张露出边，点开铺开 */
+  .stack { position: relative; padding: 0; border: 0; text-align: left; font: inherit; cursor: pointer; width: 100%; }
+  .stack .card { box-shadow: 4px 4px 0 -1px #e6dcc0, 4px 4px 0 0 #0004, 8px 8px 0 -1px #ddd2b4, 8px 8px 0 0 #0004, 0 2px 4px #0008; }
+  .clip { position: absolute; top: -12px; left: 22px; width: 16px; height: 40px; z-index: 2; border: 2px solid #9aa4ac; border-radius: 8px; box-shadow: 1px 1px 0 #0004; }
+  .clip::after { content: ""; position: absolute; top: 6px; left: 3px; width: 6px; height: 24px; border: 2px solid #9aa4ac; border-radius: 5px; }
+  .stack .peek small { display: block; margin-top: 8px; font-size: 13px; color: #8a7a60; }
+  .stack .card ol { margin: 2px 0 0; padding-left: 1.4em; font-size: 14px; color: #5a4c3a; }
+  .group { grid-column: span 1; }
+  .group.open { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px 14px; padding: 18px 12px 12px; background: #0000002a; border: 1px dashed #e8d2a033; position: relative; }
+  .group.open .stack { grid-column: 1 / -1; }
+  .group.open .stack .card { min-height: 0; box-shadow: 0 2px 4px #0008; }
+  .group .loose { display: none; }
+  .group.open .loose { display: block; }
+  @media (max-width: 600px) { main { padding: 0 8px; } .cabinet { grid-template-columns: repeat(2, 1fr); padding: 10px; gap: 6px; } .front .label { min-width: 0; font-size: 14px; } .cards, .group.open { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } .front { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a href={home + '#secret'}>← {d.back}</a>
+  <p>{d.hint}</p>
+</header>
+<main>
+  <div class="cabinet">
+    <h1>{d.title}</h1>
+    {drawers.map(dr => (
+      <button class="front" type="button" aria-pressed="false" aria-controls={dr.id} data-id={dr.id}>
+        <span class="label">{dr.name}</span><small>{fill(d.cards, dr.count)}</small><span class="pull"></span>
+      </button>
+    ))}
+  </div>
+  {drawers.map(dr => (
+    <section class="tray" id={dr.id} hidden>
+      <h2>{dr.name}<small>{fill(d.cards, dr.count)}</small></h2>
+      <ul class="cards">
+        {dr.items.map((x, i) => Array.isArray(x) ? (
+          <li class="group">
+            <button class="stack" type="button" aria-expanded="false">
+              <span class="clip"></span>
+              <div class="card" style={`--r:${tilt(x[0].title)}deg;animation-delay:${Math.min(i, 30) * 15}ms`}>
+                <b>{x[0].title}</b>{x[0].author && <i>{x[0].author}</i>}
+                <div class="peek"><small>{fill(d.clip, x.length - 1)}</small><ol>{x.slice(1).map(c => <li>{c.title}</li>)}</ol></div>
+              </div>
+            </button>
+            {x.slice(1).map(c => (
+              <div class="card loose" style={`--r:${tilt(c.title)}deg`}><b>{c.title}</b>{c.author && <i>{c.author}</i>}</div>
+            ))}
+          </li>
+        ) : (
+          <li class="card" style={`--r:${tilt(x.title)}deg;animation-delay:${Math.min(i, 30) * 15}ms`}><b>{x.title}</b>{x.author && <i>{x.author}</i>}</li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</main>
+<script>import '../client/drawer.js';</script>
+</body>
+</html>

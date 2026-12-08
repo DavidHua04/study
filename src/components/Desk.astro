@@ -13,10 +13,10 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   notebook: { p: [980, 485, 336] },
   certs: { p: [1070, 250, 0] },
   gear: { p: [245, 270, 0] },
-  shelf: { p: [1300, 330, 130], k: .4 },
+  shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
   records: { p: [1300, 390, 150], k: .45 },
   // 暗格只在中文版：书架上一本凸出来的书
-  ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62 } } : {}),
+  ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62, go: root('zh') + 'drawer/' } } : {}),
 };
 // 点的范围画成一圈红铅笔虚线，平时看不见，指上去才出现
 const spot = (id: string, [x, y, w, h]: number[], body: string) => `<a href="#${id}" data-spot="${id}" aria-label="${t.spots[id][0]}">${body}<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></a>`;

@@ -1,0 +1,157 @@
+---
+// 书架：一整面胡桃木书架，一层一类。书的数据在 src/data/books.yaml。
+// 同一位作者的书挨着站、同一套装帧；系列装在函套里，点开才展开；点一本书，它从架上抽出来，旁边出一张小纸条。
+import { parse } from 'yaml';
+import raw from '../data/books.yaml?raw';
+import { text, root, type Lang } from '../lib/text';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang], s = t.shelf;
+type Book = { title: string; en?: string; series?: string[] };
+type Shelf = Record<string, { author: string; books: Book[] }[]>;
+const data = parse(raw) as Shelf;
+
+// 由名字算出一个稳定的数：同一本书每次长得一样
+const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967296; };
+const LEATHER = ['#5a1f18', '#2f3a2c', '#3b2a1a', '#1f2e3a', '#6a4422', '#2b2522', '#7a6440', '#4a2236', '#8a7650', '#2e3640', '#6e2c1c', '#4c4630', '#24343a', '#5e4c28', '#3a1a14', '#40502e'];
+const CLOTH = ['#7a2e24', '#2e4a3a', '#2a3a5a', '#6a5a3a', '#4a2a3a'];
+const show = (b: Book) => (lang === 'en' && b.en) || b.title;
+const other = (b: Book) => (lang === 'en' ? (b.en && b.en !== b.title ? b.title : '') : b.en && b.en !== b.title ? b.en : '');
+
+// 书脊上的字放得下多少：中文竖排一字一格，英文侧着排
+function fit(title: string, h: number) {
+  const room = h - 46;
+  if (lang === 'zh') return Math.max(9, Math.min(15, Math.floor(room / [...title].length)));
+  return Math.max(8, Math.min(13, Math.floor(room / (title.length * .56))));
+}
+let id = 0;
+function spine(title: string, seed: string, look: { color: string; band: number }, extra: Record<string, unknown> = {}) {
+  const r = hash(seed), h = Math.round(150 + r * 36), w = Math.round((lang === 'zh' ? 24 : 26) + hash(seed + 'w') * 13 + Math.min(10, [...title].length * .5));
+  return { key: `b${id++}`, title, h, w, fs: fit(title, h), color: look.color, band: look.band, tilt: 0, ...extra };
+}
+const shelves = Object.entries(data).map(([name, authors]) => {
+  const groups = authors.map(({ author, books }, gi) => {
+    // 不知道作者的书各自一套装帧
+    const look = (seed: string) => ({ color: LEATHER[Math.floor(hash(seed) * LEATHER.length)], band: Math.floor(hash(seed + 'b') * 4) });
+    const shared = look(author || name + gi);
+    const items = books.map(b => {
+      const own = author ? shared : look(b.title);
+      if (!b.series) return { kind: 'book' as const, ...spine(show(b), b.title, own, { book: b }) };
+      const n = b.series.length, c = CLOTH[Math.floor(hash(b.title) * CLOTH.length)];
+      return {
+        kind: 'case' as const, key: `c${id++}`, title: show(b), book: b, n, color: c, w: Math.min(64, 34 + n * 4), h: 188, fs: fit(show(b), 188),
+        vols: b.series.map((v, i) => spine(v, v, own, { vol: i + 1 })),
+      };
+    });
+    return { author, items, count: books.reduce((k, b) => k + (b.series?.length ?? 1), 0) };
+  });
+  return { name, label: lang === 'en' ? s.shelves[name] ?? name : name, groups, count: groups.reduce((k, g) => k + g.count, 0) };
+});
+const home = root(lang);
+const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{(\d*)\}/g, (_, n) => String(a[n === '' ? i++ : +n])); };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={s.desc}>
+<title>{s.title} · {t.site}</title>
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href={new URL(root('en') + 'shelf/', Astro.site).href}>
+<link rel="alternate" hreflang="zh" href={new URL(root('zh') + 'shelf/', Astro.site).href}>
+<style is:global>
+  html { background: #1a110a; }
+  body { margin: 0; min-height: 100vh; color: #2a2118; font-family: 'Courier Prime', monospace;
+    background: radial-gradient(ellipse at 50% 0%, #6a4e2e55, transparent 60%), repeating-linear-gradient(90deg, #4c3a22 0 22px, #57442a 22px 54px, #33261a 54px 56px); }
+  html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
+  .top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: linear-gradient(#1a110af2, #1a110acc 70%, #1a110a00); }
+  .top a.home { color: #e8d6b0; text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .top a.home:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top h1 { margin: 0; padding: 6px 18px; font: 700 20px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .12em; color: #2a1a0c; background: linear-gradient(135deg, #8a6428, #d8b062 45%, #a07832 60%, #6a4a18); box-shadow: 0 2px 6px #0008, inset 0 0 0 1px #f0d08066; }
+  .top p { margin: 0 0 0 auto; color: #c8b490; font-size: 14px; opacity: .8; }
+  .case-wrap { max-width: 1240px; margin: 6px auto 60px; padding: 0 28px; }
+  .bookcase { padding: 22px 22px 8px; background: #140b06; border: 18px solid #3e2414; border-top-width: 30px; box-shadow: inset 0 10px 30px #000, 0 20px 60px #000c; border-image: linear-gradient(90deg, #2e1a0c, #5a3820 20%, #4a2c16 50%, #5a3820 80%, #2e1a0c) 1; }
+  .shelf { margin-bottom: 18px; }
+  .shelf h2 { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 6px; }
+  .shelf h2 span { padding: 3px 14px; font: 700 15px/1.5 'Noto Serif SC', Georgia, serif; letter-spacing: .14em; color: #2a1a0c; background: linear-gradient(135deg, #7a5420, #c8a050 45%, #9a7030 60%, #5a3c10); box-shadow: 0 1px 3px #000a; }
+  .shelf h2 small { color: #9a8060; font-size: 13px; }
+  /* 一行行书架板：每一行 216px，底下 16px 是木板 */
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; padding: 0 6px;
+    background: repeating-linear-gradient(to bottom, transparent 0 200px, #2a160a 200px 201px, #5a3820 201px 204px, #4a2c16 204px 214px, #1a0e06 214px 216px); }
+  .group { display: inline-flex; flex-wrap: wrap; align-items: flex-end; max-width: 100%; margin-right: 6px; }
+  .slot { height: 216px; padding-bottom: 16px; box-sizing: border-box; display: flex; align-items: flex-end; }
+  .book { position: relative; display: flex; align-items: center; justify-content: center; width: var(--w); height: var(--h); margin-right: 1px; padding: 0; border: 0; border-radius: 2px 2px 1px 1px; cursor: pointer; color: #e8d2a0;
+    background: linear-gradient(90deg, #ffffff14, #ffffff00 22%, #00000000 70%, #00000059), var(--c); box-shadow: inset 0 0 0 1px #0006, 1px 0 2px #0008;
+    transition: transform .25s ease, filter .25s; font: inherit; }
+  .book::before, .book::after { content: ""; position: absolute; left: 3px; right: 3px; height: 2px; background: #c29a4c; opacity: .75; }
+  .book::before { top: 12px; box-shadow: 0 5px 0 #c29a4cbb; } .book::after { bottom: 12px; box-shadow: 0 -5px 0 #c29a4cbb; }
+  .book[data-band="1"]::before { height: 10px; top: 6px; background: #120a06; opacity: .7; box-shadow: none; }
+  .book[data-band="2"]::before { top: 8px; height: 1px; box-shadow: 0 4px 0 #c29a4c, 0 8px 0 #c29a4c; }
+  .book[data-band="3"]::after { bottom: 6px; height: 10px; background: #120a06; opacity: .65; box-shadow: none; }
+  .book .t { writing-mode: vertical-rl; font-size: var(--fs); line-height: 1.1; max-height: calc(var(--h) - 46px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .04em; text-shadow: 0 1px 0 #0008; }
+  html[lang=zh] .book .t { font-family: 'Noto Serif SC', serif; text-orientation: upright; letter-spacing: 0; }
+  html[lang=en] .book .t { font-family: Georgia, serif; }
+  .book:hover, .book:focus-visible { filter: brightness(1.25); outline: none; }
+  .book:focus-visible { box-shadow: inset 0 0 0 2px #f0c878; }
+  .book.out { transform: translateY(-26px) translateZ(0); filter: brightness(1.3); z-index: 2; box-shadow: inset 0 0 0 1px #0006, 0 14px 20px #000c; }
+  .group.lit .book:not(.out) { transform: translateY(-8px); }
+  /* 函套：布面，侧面贴一条标签；打开后套子倒下去一点，里面的书站出来 */
+  .case { background: repeating-linear-gradient(0deg, #ffffff08 0 2px, #00000010 2px 4px), linear-gradient(90deg, #ffffff10, #0000 30%, #0006), var(--c); border-radius: 3px; }
+  .case::before { top: 0; left: 0; right: 0; height: 9px; background: repeating-linear-gradient(90deg, #d8c69a 0 5px, #3a2414 5px 6px); opacity: .9; box-shadow: none; }
+  .case::after { display: none; }
+  .case .t { padding: 8px 3px; background: #e6d6ac; color: #3a2414; text-shadow: none; border: 1px solid #8a6a40; }
+  .case[aria-expanded="true"] { transform: rotate(-4deg) translateX(-2px); transform-origin: bottom left; filter: brightness(.85); }
+  .vol { display: none; }
+  .vol.show { display: flex; animation: rise .35s ease both; }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+  /* 抽出来的书旁边的小纸条 */
+  .note { position: fixed; z-index: 5; right: 26px; bottom: 26px; width: 330px; max-height: calc(100vh - 90px); overflow: auto; box-sizing: border-box; padding: 22px 24px 18px; background: #ece1c4; box-shadow: 2px 8px 26px #000b; transform: rotate(.8deg); }
+  .note[hidden] { display: none; }
+  .note h3 { margin: 0 0 2px; font: 700 22px/1.35 'Noto Serif SC', Georgia, serif; color: #8a1f1a; }
+  .note .sub { margin: 0 0 12px; color: #6b5f4f; font-size: 15px; font-style: italic; }
+  .note p { margin: 0 0 8px; font-size: 16px; line-height: 1.5; }
+  .note ol { margin: 6px 0 10px; padding-left: 1.6em; font-size: 15px; line-height: 1.6; }
+  .note button { margin-top: 8px; padding: 8px 14px; min-height: 40px; border: 2px solid #4a2c16; background: none; color: #2a2118; font: inherit; font-size: 15px; cursor: pointer; }
+  .note button:hover { background: #4a2c1622; }
+  @media (max-width: 700px) {
+    .top { padding: 10px 12px; gap: 10px; } .top p { display: none; } .top h1 { font-size: 17px; padding: 4px 12px; }
+    .case-wrap { padding: 0 6px; } .bookcase { padding: 14px 8px 4px; border-width: 10px; border-top-width: 18px; }
+    .note { left: 10px; right: 10px; bottom: 10px; width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .book, .vol.show { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href={home + '#shelf'}>← {s.back}</a>
+  <h1>{s.title}</h1>
+  <p>{s.hint}</p>
+</header>
+<main class="case-wrap"><div class="bookcase">
+  {shelves.map(sh => (
+    <section class="shelf">
+      <h2><span>{sh.label}</span><small>{fill(s.count, sh.count)}</small></h2>
+      <div class="row">
+        {sh.groups.map((g, gi) => (
+          <div class="group" data-author={g.author} data-count={g.count}>
+            {g.items.map(it => it.kind === 'book' ? (
+              <div class="slot"><button class="book" type="button" data-band={it.band} data-title={it.title} data-other={other(it.book)} style={`--w:${it.w}px;--h:${it.h}px;--c:${it.color};--fs:${it.fs}px`}><span class="t">{it.title}</span></button></div>
+            ) : (
+              <>
+                <div class="slot"><button class="book case" type="button" aria-expanded="false" data-key={it.key} data-title={it.title} data-other={other(it.book)} data-vols={JSON.stringify(it.book.series)} style={`--w:${it.w}px;--h:${it.h}px;--c:${it.color};--fs:${it.fs}px`}><span class="t">{it.title}</span></button></div>
+                {it.vols.map(v => (
+                  <div class="slot vol" data-of={it.key}><button class="book" type="button" data-band={v.band} data-title={v.title} data-series={it.title} data-vol={v.vol} style={`--w:${v.w}px;--h:${v.h}px;--c:${v.color};--fs:${v.fs}px`}><span class="t">{v.title}</span></button></div>
+                ))}
+              </>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div></main>
+<aside class="note" id="note" hidden aria-live="polite"></aside>
+<script is:inline type="application/json" id="data" set:html={JSON.stringify({ s })}></script>
+<script>import '../client/shelf.js';</script>
+</body>
+</html>

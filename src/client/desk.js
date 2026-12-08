@@ -92,27 +92,29 @@ function route() {
   });
 }
 
-// 地图：推到整张地图占满画面，直接走进食案卷宗；从那边退回来时先停在地图上，再拉远
+// 带 go 的东西（地图、书架、暗格）：推到占满画面，直接走进去；从那边退回来时先停在它上面，再拉远
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-spot]');
-  if (!a || !spots[a.dataset.spot].go || location.hash === '#map') return;
+  const a = e.target.closest('[data-spot]'), id = a?.dataset.spot;
+  if (!a || !spots[id].go || current === id) return;
   e.preventDefault();
-  history.pushState(null, '', '#map');
-  current = 'map'; document.body.classList.add('near'); card.hidden = true;
-  fly(shot('map', true), () => location.assign(spots.map.go));
+  history.pushState(null, '', '#' + id);
+  current = id; document.body.classList.add('near'); card.hidden = true;
+  fly(shot(id, true), () => location.assign(spots[id].go));
 });
 addEventListener('hashchange', () => { if (location.href.endsWith('#')) history.replaceState(null, '', location.pathname); route(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && current) location.hash = ''; });
 addEventListener('pointermove', e => { aim.x = e.clientX / innerWidth - .5; aim.y = e.clientY / innerHeight - .5; });
 addEventListener('resize', () => { size(); measure(); from = null; cam = current ? shot(current) : { ...HOME }; last = ''; });
+const back = () => { const id = location.hash.slice(1); return spots[id]?.go ? id : null; };
 addEventListener('pageshow', e => {
-  if (location.hash !== '#map') return;
-  cam = shot('map', true); from = null; last = '';
+  const id = back();
+  if (!id) return;
+  cam = shot(id, true); from = null; last = '';
   history.replaceState(null, '', location.pathname);
   setTimeout(route, e.persisted ? 50 : 300);
 });
 
 size(); measure();
-// #map 是从食案卷宗回来（后退或拉丝带），交给 pageshow 先停在地图上再拉远
-if (spots[location.hash.slice(1)] && location.hash !== '#map') { current = location.hash.slice(1); show(current); cam = shot(current); }
+// #map、#shelf 这类是从里面回来（后退或拉丝带），交给 pageshow 先停在上面再拉远
+if (spots[location.hash.slice(1)] && !back()) { current = location.hash.slice(1); show(current); cam = shot(current); }
 requestAnimationFrame(frame);

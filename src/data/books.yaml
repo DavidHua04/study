@@ -1,0 +1,570 @@
+# 书架上的正经书。网络小说不放这里（以后单独做中文版暗格里的卡片目录）。
+#
+# 怎么加一本：先 Ctrl+F 搜书名，确认没有；再放进对应的那层、对应的作者底下，没有这位作者就新起一段。
+#   - author: 作者          同一作者的书在书架上挨着放、用同一套装帧
+#     books:
+#       - title: 书名
+#         en: English title     可不写；英文版书房显示它，没写就显示中文书名
+#       - title: 系列名
+#         series: [第一本, 第二本]   连续的系列装进一个函套，点开再展开
+#
+# 层的顺序就是书架从上到下的顺序；同一层里作者的顺序就是从左到右。
+# 作者不知道的先空着（author: ''），不影响显示。
+
+中国文学:
+  - author: 曹雪芹
+    books:
+      - { title: 红楼梦, en: Dream of the Red Chamber }
+  - author: 吴承恩
+    books:
+      - { title: 西游记, en: Journey to the West }
+  - author: 施耐庵
+    books:
+      - { title: 水浒传, en: Water Margin }
+  - author: 罗贯中
+    books:
+      - { title: 三国演义, en: Romance of the Three Kingdoms }
+  - author: 司马迁
+    books:
+      - { title: 史记, en: Records of the Grand Historian }
+  - author: 冯梦龙
+    books:
+      - { title: 智囊 }
+  - author: 凌濛初
+    books:
+      - { title: 初刻拍案惊奇 }
+      - { title: 二刻拍案惊奇 }
+  - author: 蒲松龄
+    books:
+      - { title: 聊斋志异, en: Strange Tales from a Chinese Studio }
+  - author: 鲁迅
+    books:
+      - { title: 呐喊, en: Call to Arms }
+      - { title: 朝花夕拾, en: Dawn Blossoms Plucked at Dusk }
+  - author: 老舍
+    books:
+      - { title: 四世同堂, en: Four Generations Under One Roof }
+  - author: 钱锺书
+    books:
+      - { title: 围城, en: Fortress Besieged }
+  - author: 萧红
+    books:
+      - { title: 呼兰河传, en: Tales of Hulan River }
+  - author: 林海音
+    books:
+      - { title: 城南旧事, en: Memories of Peking }
+  - author: 冯骥才
+    books:
+      - { title: 俗世奇人 }
+  - author: 曲波
+    books:
+      - { title: 林海雪原, en: Tracks in the Snowy Forest }
+  - author: 罗广斌、杨益言
+    books:
+      - { title: 红岩, en: Red Crag }
+  - author: 路遥
+    books:
+      - { title: 平凡的世界, en: Ordinary World }
+  - author: 霍达
+    books:
+      - { title: 穆斯林的葬礼, en: The Jade King }
+  - author: 二月河
+    books:
+      - { title: 雍正皇帝 }
+  - author: 金庸
+    books:
+      - title: 射雕三部曲
+        en: The Condor Trilogy
+        series: [射雕英雄传, 神雕侠侣, 倚天屠龙记]
+      - { title: 书剑恩仇录, en: The Book and the Sword }
+      - { title: 碧血剑, en: Sword Stained with Royal Blood }
+      - { title: 雪山飞狐, en: Fox Volant of the Snowy Mountain }
+      - { title: 飞狐外传, en: The Young Flying Fox }
+      - { title: 白马啸西风, en: White Horse Neighs in the Western Wind }
+      - { title: 鸳鸯刀, en: Blade-Mates }
+      - { title: 连城诀, en: A Deadly Secret }
+      - { title: 天龙八部, en: Demi-Gods and Semi-Devils }
+      - { title: 侠客行, en: Ode to Gallantry }
+      - { title: 笑傲江湖, en: The Smiling, Proud Wanderer }
+      - { title: 鹿鼎记, en: The Deer and the Cauldron }
+      - { title: 越女剑, en: Sword of the Yue Maiden }
+  - author: 白先勇
+    books:
+      # 只收短篇；几本集子篇目有重叠，每篇只放一次
+      - title: 寂寞的十七岁
+        series: [金大奶奶, 我们看菊花去, 闷雷, 月梦, 玉卿嫂, 黑虹, 小阳春, 青春, 藏在裤袋里的手, 寂寞的十七岁, 那晚的月光, 芝加哥之死, 上摩天楼去, 香港——一九六〇, 安乐乡的一日, 火岛之行]
+      - title: 台北人
+        en: Taipei People
+        series: [永远的尹雪艳, 一把青, 岁除, 金大班的最后一夜, 那片血一般红的杜鹃花, 思旧赋, 梁父吟, 孤恋花, 花桥荣记, 秋思, 满天里亮晶晶的星星, 游园惊梦, 冬夜, 国葬]
+      - title: 纽约客
+        en: New Yorker
+        series: [谪仙记, 谪仙怨, 夜曲, 骨灰, Danny Boy, Tea for Two, Silent Night]
+  - author: 三毛
+    books:
+      - { title: 撒哈拉的故事, en: Stories of the Sahara }
+  - author: 李娟
+    books:
+      - { title: 九篇雪 }
+      - { title: 我的阿勒泰, en: Distant Altay }
+      - { title: 阿勒泰的角落 }
+      - { title: 走夜路请放声歌唱 }
+      - { title: 索勒 索勒 }
+      - { title: 绣满羊角图案的地方 }
+      - { title: 这世间所有的白 }
+      - title: 羊道
+        en: The Way of Sheep
+        series: [春牧场, 前山夏牧场, 深山夏牧场]
+      - { title: 冬牧场, en: Winter Pasture }
+      - { title: 最大的宁静 }
+      - { title: 遥远的向日葵地 }
+      - { title: 火车快开 }
+      - { title: 记一忘三二 }
+      - { title: 给你写信 }
+  - author: 姜戎
+    books:
+      - { title: 狼图腾, en: Wolf Totem }
+  - author: 李微漪
+    books:
+      - { title: 重返狼群 }
+
+科幻:
+  - author: 刘慈欣
+    books:
+      - title: 三体
+        en: Remembrance of Earth's Past
+        series: [三体, 三体II：黑暗森林, 三体III：死神永生]
+      - { title: 魔鬼积木 }
+      - { title: 超新星纪元, en: Supernova Era }
+      - { title: 白垩纪往事, en: The Cretaceous Past }
+      - { title: 球状闪电, en: Ball Lightning }
+      # 按发表顺序
+      - title: 刘慈欣中短篇
+        en: Liu Cixin's Short Stories
+        series: [中国2185, 鲸歌, 微观尽头, 宇宙坍缩, 带上她的眼睛, 地火, 流浪地球, 乡村教师, 微纪元, 全频带阻塞干扰, 纤维, 命运, 信使, 中国太阳, 梦之海, 朝闻道, 混沌蝴蝶, 天使时代, 吞食者, 西洋, 诗云, 光荣与梦想, 地球大炮, 思想者, 圆圆的肥皂泡, 镜子, 赡养上帝, 欢乐颂, 赡养人类, 山, 2018年4月1日晨, 月夜, 人生, 太原之恋, 时间移民, 圆, 不能共存的节日, 烧火工, 黄金原野]
+
+思想与科学:
+  - author: 约翰·斯图尔特·密尔
+    books:
+      - { title: 功利主义, en: Utilitarianism }
+  - author: 叔本华
+    books:
+      - { title: 人生的智慧, en: The Wisdom of Life }
+  - author: 理查德·道金斯
+    books:
+      - { title: 自私的基因, en: The Selfish Gene }
+  - author: 陈阅增
+    books:
+      - { title: 普通生物学 }
+  - author: 兰道尔·门罗
+    books:
+      - { title: 那些古怪又让人忧心的问题, en: What If? }
+      - { title: 那些古怪又让人忧心的问题2, en: What If? 2 }
+      - { title: 万物解释者, en: Thing Explainer }
+      - { title: 如何不切实际地解决实际问题, en: How To }
+
+外国文学:
+  - author: 但丁
+    books:
+      - { title: 神曲, en: The Divine Comedy }
+  - author: 吉米·哈利
+    books:
+      - title: 生命既……又……
+        en: All Creatures Great and Small
+        series: [万物既伟大又渺小, 万物有灵且美, 万物既聪慧又奇妙, 万物刹那又永恒]
+  - author: 托尔斯泰
+    books:
+      - { title: 战争与和平, en: War and Peace }
+      - { title: 安娜·卡列尼娜, en: Anna Karenina }
+      - { title: 复活, en: Resurrection }
+  - author: 高尔基
+    books:
+      - { title: 高尔基自传三部曲, en: Gorky's Autobiographical Trilogy, series: [童年, 在人间, 我的大学] }
+  - author: 雨果
+    books:
+      - { title: 悲惨世界, en: Les Misérables }
+      - { title: 巴黎圣母院, en: The Hunchback of Notre-Dame }
+  - author: 大仲马
+    books:
+      - { title: 基督山伯爵, en: The Count of Monte Cristo }
+  - author: 小仲马
+    books:
+      - { title: 茶花女, en: The Lady of the Camellias }
+  - author: 福楼拜
+    books:
+      - { title: 包法利夫人, en: Madame Bovary }
+  - author: 罗曼·罗兰
+    books:
+      - { title: 名人传, en: Lives of the Illustrious }
+  - author: 凡尔纳
+    books:
+      - { title: 海底两万里, en: Twenty Thousand Leagues Under the Seas }
+      - { title: 神秘岛, en: The Mysterious Island }
+      - { title: 格兰特船长的儿女, en: In Search of the Castaways }
+  - author: 歌德
+    books:
+      - { title: 少年维特的烦恼, en: The Sorrows of Young Werther }
+  - author: 君特·格拉斯
+    books:
+      - { title: 猫与鼠, en: Cat and Mouse }
+  - author: 莎士比亚
+    books:
+      - { title: 罗密欧与朱丽叶, en: Romeo and Juliet }
+  - author: 狄更斯
+    books:
+      - { title: 双城记, en: A Tale of Two Cities }
+      - { title: 大卫·科波菲尔, en: David Copperfield }
+      - { title: 雾都孤儿, en: Oliver Twist }
+      - { title: 圣诞颂歌, en: A Christmas Carol }
+  - author: 简·奥斯汀
+    books:
+      - { title: 傲慢与偏见, en: Pride and Prejudice }
+  - author: 夏洛蒂·勃朗特
+    books:
+      - { title: 简·爱, en: Jane Eyre }
+  - author: 艾米莉·勃朗特
+    books:
+      - { title: 呼啸山庄, en: Wuthering Heights }
+  - author: 伏尼契
+    books:
+      - { title: 牛虻, en: The Gadfly }
+  - author: 柯南·道尔
+    books:
+      - { title: 失落的世界, en: The Lost World }
+  - author: 培根
+    books:
+      - { title: 培根随笔, en: Essays }
+  - author: 柏拉图
+    books:
+      - { title: 柏拉图文集, en: Dialogues }
+  - author: 奥尔科特
+    books:
+      - { title: 小妇人, en: Little Women }
+  - author: 玛格丽特·米切尔
+    books:
+      - { title: 飘, en: Gone with the Wind }
+  - author: 杰克·伦敦
+    books:
+      - { title: 野性的呼唤, en: The Call of the Wild }
+  - author: 海伦·凯勒
+    books:
+      - { title: 假如给我三天光明, en: Three Days to See }
+  - author: 斯蒂芬·金
+    books:
+      - { title: 肖申克的救赎, en: Rita Hayworth and Shawshank Redemption }
+  - author: 温斯顿·格卢姆
+    books:
+      - { title: 阿甘正传, en: Forrest Gump }
+  - author: 比尔·克林顿
+    books:
+      - { title: 我的生活, en: My Life }
+  - author: 米兰·昆德拉
+    books:
+      - { title: 生命中不能承受之轻, en: The Unbearable Lightness of Being }
+  - author: 马尔克斯
+    books:
+      - { title: 百年孤独, en: One Hundred Years of Solitude }
+  - author: 保罗·柯艾略
+    books:
+      - { title: 牧羊少年奇幻之旅, en: The Alchemist }
+  - author: 扬·马特尔
+    books:
+      - { title: 少年Pi的奇幻漂流, en: Life of Pi }
+  - author: 村上春树
+    books:
+      - { title: 挪威的森林, en: Norwegian Wood }
+  - author: 绫辻行人
+    books:
+      - { title: Another, en: Another }
+  - author: 泰戈尔
+    books:
+      - { title: 吉檀迦利, en: Gitanjali }
+  - author: 蚁垤
+    books:
+      - { title: 罗摩衍那, en: Ramayana }
+  - author: 法布尔
+    books:
+      - { title: 昆虫记, en: Souvenirs Entomologiques }
+  - author: 贝纳尔·韦尔贝尔
+    books:
+      - { title: 蚂蚁革命, en: The Ants, series: [蚂蚁革命 I, 蚂蚁革命 II, 蚂蚁革命 III, 蚂蚁革命 IV] }
+  - author: 乔斯坦·贾德
+    books:
+      - { title: 苏菲的世界, en: Sophie's World }
+
+童书:
+  - author: 郑渊洁
+    books:
+      - { title: 皮皮鲁传 }
+      - { title: 鲁西西传 }
+      - { title: 舒克和贝塔全传 }
+      - { title: 大灰狼罗克全传 }
+      - { title: 魔方大厦 }
+      - { title: 309暗室 }
+      - { title: 驯兽师 }
+      - { title: 罐头小人 }
+      - { title: 蛇王阿奔 }
+      - { title: 长发李和短发张 }
+      - { title: 幻影号 }
+      - { title: 莎莉和牧羊犬 }
+      - { title: 五个苹果折腾地球 }
+      - { title: 十二生肖童话 }
+      # 成人荒诞小说
+      - { title: 我是钱 }
+      - { title: 病菌集中营 }
+      - { title: 白客 }
+      - { title: 生化保姆 }
+      - { title: 智齿 }
+      - { title: 金拇指 }
+      - { title: 鬼车 }
+  - author: 沈石溪
+    books:
+      - { title: 狼王梦 }
+      - { title: 第七条猎狗 }
+      - { title: 斑羚飞渡 }
+      - { title: 最后一头战象 }
+      - { title: 再被狐狸骗一次 }
+      - { title: 退役军犬黄狐 }
+      - { title: 一只猎雕的遭遇 }
+      - { title: 猎狐 }
+      - { title: 盲孩与弃狗 }
+      - { title: 残狼灰满 }
+      - { title: 象王泪 }
+      - { title: 保姆蟒 }
+      - { title: 疯羊血顶儿 }
+      - { title: 野猪囚犯 }
+      - { title: 狼妻 }
+      - { title: 牧羊犬阿甲 }
+      - { title: 豺狼拥抱 }
+      - { title: 鸟奴 }
+      - { title: 圣火 }
+      - { title: 老鹿王哈克 }
+      - { title: 雪豹悲歌 }
+      - { title: 双面猎犬 }
+      - { title: 雪域豹影 }
+      - { title: 天鹅历险记 }
+      - { title: 大羊驼和美洲豹 }
+      - title: 金狮王动物小说丛书
+        series: [红奶羊, 独狼, 狮王退位以后, 混血豺王, 大拼搏, 狗的天堂, 马戏团的动物明星, 虎女金叶子]
+  - author: 杨红樱
+    books:
+      - { title: 淘气包马小跳系列 }
+  - author: 秦文君
+    books:
+      - { title: 男生贾里 }
+  - author: 曹文轩
+    books:
+      # 长篇
+      - { title: 草房子 }
+      - { title: 青铜葵花 }
+      - { title: 红瓦黑瓦 }
+      - { title: 红瓦房 }
+      - { title: 古老的围墙 }
+      - { title: 山羊不吃天堂草 }
+      - { title: 根鸟 }
+      - { title: 细米 }
+      - { title: 天瓢 }
+      - { title: 大王书, series: [黄琉璃, 红纱灯] }
+      - { title: 丁丁当当 }
+      - { title: 枫林渡 }
+      - { title: 火印 }
+      - { title: 蜻蜓眼 }
+      # 中篇
+      - { title: 没有角的牛 }
+      - { title: 埋在雪下的小屋 }
+      - { title: 我的儿子皮卡 }
+      - { title: 仰望天空的猫 }
+      - { title: 再见，钢琴 }
+      - { title: 淘金兄弟 }
+      - { title: 尿王 }
+      - { title: 影子灰狗 }
+      - { title: 背叛的门牙 }
+      - { title: 矮鬼 }
+      # 中短篇、短篇集
+      - { title: 暮色笼罩的祠堂 }
+      - { title: 忧郁的田园 }
+      - { title: 三角地 }
+      - { title: 野风车 }
+      - { title: 灰娃的高地 }
+      - { title: 云雾中的古堡 }
+      - { title: 哑牛 }
+      - { title: 绿色的栅栏 }
+      - { title: 红帆 }
+      - { title: 红葫芦 }
+      - { title: 蔷薇谷 }
+  - author: 诺索夫
+    books:
+      - { title: 全不知历险记, series: [“全不知”游绿城, “全不知”游太阳城, “全不知”游月球] }
+  - author: J.K.罗琳
+    books:
+      - title: 哈利·波特
+        en: Harry Potter
+        series: [魔法石, 密室, 阿兹卡班的囚徒, 火焰杯, 凤凰社, 混血王子, 死亡圣器]
+  - author: 雷克·莱尔顿
+    books:
+      - title: 波西·杰克逊
+        en: Percy Jackson and the Olympians
+        series: [神火之盗, 魔兽之海, 泰坦魔咒, 迷宫战场, 最终之神]
+      - title: 混血营英雄
+        en: The Heroes of Olympus
+        series: [失落的英雄, 海神之子, 智慧印记, 冥王之府, 英雄之血]
+      - { title: 埃及守护神：红色金字塔, en: "The Kane Chronicles: The Red Pyramid" }
+  - author: 杰夫·金尼
+    books:
+      - { title: 小屁孩日记, en: Diary of a Wimpy Kid }
+  - author: 劳拉·英格斯·怀德
+    books:
+      - { title: 小木屋, en: Little House, series: [银湖岸边, 漫长的冬季, 草原小镇] }
+  - author: 斯科特·奥台尔
+    books:
+      - { title: 蓝色的海豚岛, en: Island of the Blue Dolphins }
+      - { title: 国王的五分之一, en: The King's Fifth }
+      - { title: 黑珍珠, en: The Black Pearl }
+  - author: 林格伦
+    books:
+      - { title: 淘气包埃米尔, en: Emil of Lönneberga }
+  - author: 米切尔·恩德
+    books:
+      - { title: 永远讲不完的故事, en: The Neverending Story }
+  - author: 安房直子
+    books:
+      - { title: 风与树的歌 }
+  - author: E.B.怀特
+    books:
+      - { title: 夏洛的网, en: Charlotte's Web }
+  - author: 圣埃克苏佩里
+    books:
+      - { title: 小王子, en: The Little Prince }
+  - author: 安徒生
+    books:
+      - { title: 安徒生童话, en: Andersen's Fairy Tales }
+  - author: 伊索
+    books:
+      - { title: 伊索寓言, en: Aesop's Fables }
+  - author: 施瓦布
+    books:
+      - { title: 希腊神话, en: Gods and Heroes of Ancient Greece }
+  - author: 巴里
+    books:
+      - { title: 彼得·潘, en: Peter Pan }
+  - author: 伯内特
+    books:
+      - { title: 秘密花园, en: The Secret Garden }
+  - author: 蒙哥马利
+    books:
+      - { title: 绿山墙的安妮, en: Anne of Green Gables }
+  - author: 韦伯斯特
+    books:
+      - { title: 长腿叔叔, en: Daddy-Long-Legs }
+  - author: 谢尔·希尔弗斯坦
+    books:
+      - { title: 爱心树, en: The Giving Tree }
+  - author: 万巴
+    books:
+      - { title: 捣蛋鬼日记, en: Il giornalino di Gian Burrasca }
+  - author: 菲利帕·皮尔斯
+    books:
+      - { title: 汤姆的午夜花园, en: Tom's Midnight Garden }
+  - author: 罗林斯
+    books:
+      - { title: 一岁的小鹿, en: The Yearling }
+  - author: 罗伯特·罗素
+    books:
+      - { title: 兔子坡, en: Rabbit Hill }
+  - author: 洛伊丝·劳里
+    books:
+      - { title: 数星星, en: Number the Stars }
+  - author: 贝芙莉·克莱瑞
+    books:
+      - { title: 雷梦拉八岁, en: Ramona and Her Father }
+  - author: 伊丽莎白·恩赖特
+    books:
+      - { title: 银顶针的夏天, en: Thimble Summer }
+  - author: 伊丽莎白·乔治·斯皮尔
+    books:
+      - { title: 黑鸟水塘的女巫, en: The Witch of Blackbird Pond }
+  - author: 埃莉诺·埃斯特斯
+    books:
+      - { title: 一百条裙子, en: The Hundred Dresses }
+  - author: 娜塔莉·萨维奇·卡尔森
+    books:
+      - { title: 桥下一家人, en: The Family Under the Bridge }
+  - author: 弗吉尼亚·汉密尔顿
+    books:
+      - { title: 了不起的M.C.希金斯, en: "M. C. Higgins, the Great" }
+  - author: 玛格丽特·亨利
+    books:
+      - { title: 风之王, en: King of the Wind }
+  - author: 琼·克雷格黑德·乔治
+    books:
+      - { title: 山居岁月, en: My Side of the Mountain }
+  - author: 理查德·派克
+    books:
+      - { title: 乡间一年, en: A Year Down Yonder }
+  - author: 卡伦·库什曼
+    books:
+      - { title: 小鸟凯瑟琳, en: "Catherine, Called Birdy" }
+  - author: 莎朗·克里奇
+    books:
+      - { title: 少女苏菲的航海故事, en: The Wanderer }
+  - author: 艾非
+    books:
+      - { title: 女水手日记, en: The True Confessions of Charlotte Doyle }
+  - author: 盖尔·卡森·莱文
+    books:
+      - { title: 魔法灰姑娘, en: Ella Enchanted }
+  - author: 辛西娅·沃伊特
+    books:
+      - { title: 黛西之歌, en: Dicey's Song }
+  - author: 杰里·斯皮内利
+    books:
+      - { title: 疯狂麦基, en: Maniac Magee }
+  - author: 琳达·休·帕克
+    books:
+      - { title: 碎瓷片, en: A Single Shard }
+  - author: 苏珊·帕特隆
+    books:
+      - { title: 乐琦的神奇力量, en: The Higher Power of Lucky }
+  - author: 柯比·拉森
+    books:
+      - { title: 海蒂的天空, en: Hattie Big Sky }
+  - author: 珍妮弗·肖尔登科
+    books:
+      - { title: 卡彭老大帮我洗衬衫, en: Al Capone Does My Shirts }
+  - author: 艾利克斯·希尔
+    books:
+      - { title: 天蓝色的彼岸, en: Bridge to the Other Side }
+  # 下面这些从文件名看不出作者，你知道的话补上
+  - author: ''
+    books:
+      - { title: 养女基里 }
+      - { title: 侠胆雄鸡 }
+      - { title: 蜗牛不在家 }
+      - { title: 闪亮的玉米粒 }
+      - { title: 一只眼睛的猫 }
+      - { title: 万花筒 }
+      - { title: 今夜有暴风雪 }
+      - { title: 勇敢的心 }
+      - { title: 卡麦基神杯 }
+      - { title: 危险的路 }
+      - { title: 四季短笛 }
+      - { title: 屋顶上的小孩 }
+      - { title: 惠灵顿传奇 }
+      - { title: 月光下的歌谣 }
+      - { title: 特别邮票 }
+      - { title: 疯妈妈 }
+      - { title: 盛开在时间外 }
+      - { title: 莎拉的勇气 }
+      - { title: 贝丝丫头 }
+      - { title: 野丫头凯蒂 }
+      - { title: 黑暗护卫舰 }
+      - { title: “猫打呼噜”旅馆 }
+      - { title: 猫兵救司令 }
+      - { title: 一只挑战奇迹的狗 }
+
+# 待定：扫描到了，但我猜不该上书架（工具书、影视剧本、英语练习、来历不明的文件）。
+# 不会显示。想放上去就剪切到上面对应的层里。
+# 厚黑学、货币战争、社会心理学、富爸爸穷爸爸、圣经、少男少女小参谋学习诀窍篇、
+# 科学家小时候故事、妙趣横生爆笑童年记忆、科学幻想系列精品科幻故事集、超脑、宝莲灯、灰姑娘、
+# 三十六万五千天、y优等生、制服下的诱惑、小天风流史、
+# 星球大战、黑客帝国、木乃伊、罗马假日、美国丽人、花木兰英文剧本（影视小说或剧本，也许属于电影那层）、
+# 英文对联、极品英文、A B C's of Science、gelan_tczden、ha001、haidi_lwl
