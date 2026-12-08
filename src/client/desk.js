@@ -92,7 +92,7 @@ function route() {
   });
 }
 
-// 带 go 的东西（地图、书架、暗格）：推到占满画面，直接走进去；从那边退回来时先停在它上面，再拉远
+// 带 go 的东西（地图、书架、唱片、暗格）：推到占满画面，直接走进去；从那边退回来时先停在它上面，再拉远
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-spot]'), id = a?.dataset.spot;
   if (!a || !spots[id].go || current === id) return;

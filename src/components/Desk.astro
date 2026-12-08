@@ -14,7 +14,7 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   certs: { p: [1070, 250, 0] },
   gear: { p: [245, 270, 0] },
   shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
-  records: { p: [1300, 390, 150], k: .45 },
+  records: { p: [1300, 390, 150], k: .45, go: root(lang) + 'records/' },
   // 暗格只在中文版：书架上一本凸出来的书
   ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62, go: root('zh') + 'drawer/' } } : {}),
 };

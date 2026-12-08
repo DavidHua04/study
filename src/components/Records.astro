@@ -1,0 +1,145 @@
+---
+// 唱片架：左边一台唱机，右边一箱唱片，按听的遍数从多到少排。数据在 src/data/musicals.yaml。
+// 点一张唱片，它被放上唱机转起来，旁边的卡片写着听了几遍（中文版用“正”字记数）。
+import { parse } from 'yaml';
+import raw from '../data/musicals.yaml?raw';
+import { text, root, type Lang } from '../lib/text';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang], s = t.records;
+type Show = { title: string; original?: string; aka?: string; by?: string; year?: number; kind?: 'film' | 'album'; plays: number };
+const list = (parse(raw) as Show[]).sort((a, b) => b.plays - a.plays);
+
+const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967296; };
+// 封套配色：底色、图案色、字色
+const PALETTES = [['#1d2a3a', '#d8a440', '#efe3c4'], ['#7a1f1a', '#1a1410', '#f0dcb0'], ['#e6d6ac', '#8a1f1a', '#2a1a0c'], ['#24402e', '#e0b84a', '#efe3c4'],
+  ['#2a2218', '#c8452a', '#ead8a8'], ['#d8a440', '#1d2a3a', '#1a1208'], ['#3a2a4a', '#e88a5a', '#f0e0c0'], ['#e9e2d0', '#2a4a6a', '#1a1a1a'], ['#5a2a1a', '#e8c070', '#f4e6c6']];
+const MOTIFS = ['sun', 'stripes', 'rings', 'diag', 'split', 'dots'];
+const main = (x: Show) => (lang === 'en' && x.original) || x.title;
+const sub = (x: Show) => (lang === 'en' ? (x.original && x.original !== x.title ? x.title : '') : x.original ?? '');
+const records = list.map((x, i) => {
+  const [bg, fg, ink] = PALETTES[Math.floor(hash(x.title) * PALETTES.length)];
+  return { i, x, bg, fg, ink, motif: MOTIFS[Math.floor(hash(x.title + 'm') * MOTIFS.length)], label: PALETTES[Math.floor(hash(x.title + 'l') * PALETTES.length)][1] };
+});
+const total = list.reduce((k, x) => k + x.plays, 0);
+const home = root(lang);
+const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
+const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?? '', by: r.x.by ?? '', year: r.x.year ?? '', kind: s[r.x.kind ?? 'stage'], plays: r.x.plays, label: r.label, ink: r.ink }));
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={s.desc}>
+<title>{s.title} · {t.site}</title>
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href={new URL(root('en') + 'records/', Astro.site).href}>
+<link rel="alternate" hreflang="zh" href={new URL(root('zh') + 'records/', Astro.site).href}>
+<style is:global>
+  html { background: #1a110a; }
+  body { margin: 0; min-height: 100vh; color: #2a2118; font-family: 'Courier Prime', monospace;
+    background: radial-gradient(ellipse at 30% 0%, #6a4e2e55, transparent 60%), repeating-linear-gradient(90deg, #4c3a22 0 22px, #57442a 22px 54px, #33261a 54px 56px); }
+  html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
+  .top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: linear-gradient(#1a110af2, #1a110acc 70%, #1a110a00); }
+  .top a.home { color: #e8d6b0; text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .top a.home:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top h1 { margin: 0; padding: 6px 18px; font: 700 20px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .12em; color: #2a1a0c; background: linear-gradient(135deg, #8a6428, #d8b062 45%, #a07832 60%, #6a4a18); box-shadow: 0 2px 6px #0008, inset 0 0 0 1px #f0d08066; }
+  .top p { margin: 0 0 0 auto; color: #c8b490; font-size: 14px; opacity: .8; }
+  .room { display: grid; grid-template-columns: 380px 1fr; gap: 34px; max-width: 1240px; margin: 10px auto 60px; padding: 0 28px; align-items: start; }
+
+  /* 唱机：木底座、黑转盘、唱臂 */
+  .deck { position: sticky; top: 84px; }
+  .player { position: relative; aspect-ratio: 1 / .86; padding: 6%; box-sizing: border-box; border-radius: 6px;
+    background: linear-gradient(160deg, #ffffff12, #0000 40%, #0005), repeating-linear-gradient(95deg, #6a4422 0 6px, #5e3a1c 6px 9px, #72492a 9px 15px); box-shadow: 0 18px 40px #000c, inset 0 0 0 2px #2a160a, inset 0 2px 0 #ffffff22; }
+  .platter { position: relative; width: 82%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #555 0 3%, #2a2a2a 3.5% 60%, #1a1a1a 61% 100%); box-shadow: 0 4px 10px #000c, inset 0 0 0 4px #888, inset 0 0 0 6px #333; }
+  .disc { position: absolute; inset: 3%; border-radius: 50%; opacity: 0; transform: translateX(60%) scale(.9); transition: transform .6s ease, opacity .4s;
+    background: radial-gradient(circle, #ccc 0 1.6%, transparent 1.8%), radial-gradient(circle, var(--l) 0 31%, #0000 31.5%), repeating-radial-gradient(circle, #111 0 1px, #1c1c1c 1px 3px), #111;
+    box-shadow: inset 0 0 0 2px #000; }
+  .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, #ffffff00, #ffffff22 10%, #ffffff00 22%, #ffffff00 50%, #ffffff1a 60%, #ffffff00 72%); }
+  .disc .lab { position: absolute; inset: 35%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4%; color: var(--k); font: 700 13px/1.25 'Noto Serif SC', Georgia, serif; overflow: hidden; }
+  .deck.on .disc { opacity: 1; transform: none; }
+  .deck.on.spin .disc { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .arm { position: absolute; right: 8%; top: 9%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ddd 0 30%, #888 32% 60%, #444 62%); box-shadow: 0 3px 6px #000a; }
+  .arm i { position: absolute; left: 45%; top: 50%; width: 10%; height: 560%; background: linear-gradient(90deg, #aaa, #eee, #999); border-radius: 3px; transform-origin: 50% 0; transform: rotate(8deg); transition: transform .8s ease .2s; box-shadow: 2px 2px 4px #0008; }
+  .arm i::after { content: ""; position: absolute; bottom: -12%; left: -90%; width: 280%; height: 16%; background: #222; border-radius: 2px; }
+  .deck.on .arm i { transform: rotate(28deg); }
+  .knob { position: absolute; right: 7%; bottom: 8%; padding: 4px 9px; background: #1a1008; color: #d8c08a; font-size: 12px; letter-spacing: .08em; border-radius: 2px; box-shadow: inset 0 0 0 1px #000; }
+
+  /* 唱机旁边的卡片 */
+  .card { position: relative; margin: 18px 4px 0; padding: 20px 22px 16px; background: #ece1c4; box-shadow: 2px 8px 22px #000a; transform: rotate(-.6deg); min-height: 70px; }
+  .card h2 { margin: 0 0 2px; font: 700 22px/1.35 'Noto Serif SC', Georgia, serif; color: #8a1f1a; }
+  .card .sub { margin: 0 0 10px; color: #6b5f4f; font-size: 15px; font-style: italic; }
+  .card p { margin: 0 0 6px; font-size: 16px; line-height: 1.5; }
+  .card .empty { color: #6b5f4f; }
+  .tally { display: flex; flex-wrap: wrap; gap: 3px 6px; margin: 8px 0 4px; }
+  .tally svg { width: 22px; height: 22px; }
+  .tally path { stroke: #8a1f1a; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+  .card button { margin-top: 8px; padding: 8px 14px; min-height: 40px; border: 2px solid #4a2c16; background: none; color: #2a2118; font: inherit; font-size: 15px; cursor: pointer; }
+  .card button:hover { background: #4a2c1622; }
+
+  /* 唱片箱：一张张封套，左上角贴着遍数 */
+  .crate { padding: 22px 20px 26px; background: linear-gradient(#0000, #0004), repeating-linear-gradient(0deg, #6a4422 0 34px, #2a160a 34px 36px); border: 12px solid #3e2414; box-shadow: inset 0 8px 24px #000c, 0 20px 50px #000b; }
+  .crate h2 { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 18px; }
+  .crate h2 span { padding: 3px 14px; font: 700 15px/1.5 'Noto Serif SC', Georgia, serif; letter-spacing: .14em; color: #2a1a0c; background: linear-gradient(135deg, #7a5420, #c8a050 45%, #9a7030 60%, #5a3c10); box-shadow: 0 1px 3px #000a; }
+  .crate h2 small { color: #d8c49a; font-size: 13px; }
+  .sleeves { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 18px; }
+  .sleeve { position: relative; aspect-ratio: 1; padding: 0; border: 0; cursor: pointer; overflow: hidden; color: var(--k); background: var(--b); font: inherit; text-align: left;
+    box-shadow: 0 6px 14px #000b, inset 0 0 0 1px #0004; transition: transform .25s ease, box-shadow .25s; }
+  .sleeve::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .sleeve[data-m=sun]::before { background: radial-gradient(circle at 70% 64%, var(--f) 0 26%, #0000 26.5%), repeating-conic-gradient(from 0deg at 70% 64%, #0000 0 6deg, color-mix(in srgb, var(--f) 30%, transparent) 6deg 9deg); }
+  .sleeve[data-m=stripes]::before { background: repeating-linear-gradient(0deg, #0000 0 14px, var(--f) 14px 18px) 0 55% / 100% 45% no-repeat; }
+  .sleeve[data-m=rings]::before { background: repeating-radial-gradient(circle at 50% 130%, var(--f) 0 4px, #0000 4px 16px); mask: linear-gradient(#0000 42%, #000 62%, #000 80%, #0000 88%); opacity: .8; }
+  .sleeve[data-m=diag]::before { background: linear-gradient(135deg, #0000 55%, var(--f) 55% 70%, #0000 70% 76%, var(--f) 76% 80%, #0000 80%); }
+  .sleeve[data-m=split]::before { background: linear-gradient(90deg, #0000 62%, var(--f) 62%); }
+  .sleeve[data-m=dots]::before { background: radial-gradient(circle, var(--f) 0 3px, #0000 3.5px) 0 0 / 18px 18px; mask: linear-gradient(#0000 40%, #000 70%); }
+  .sleeve .name { position: absolute; left: 12px; right: 12px; top: 36px; font: 700 21px/1.2 'Noto Serif SC', Georgia, serif; text-shadow: 0 1px 0 #0003; overflow-wrap: anywhere; }
+  html[lang=en] .sleeve .name { font-size: 18px; }
+  .sleeve .yr { position: absolute; left: 12px; bottom: 10px; font-size: 12px; letter-spacing: .1em; opacity: .85; }
+  .sleeve .n { position: absolute; left: 10px; top: 8px; min-width: 22px; padding: 1px 6px; border-radius: 11px; background: #f0e4c4; color: #8a1f1a; font: 700 13px/20px Georgia, serif; text-align: center; box-shadow: 0 1px 2px #0006; }
+  .sleeve:hover, .sleeve:focus-visible { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 14px 22px #000c; outline: none; }
+  .sleeve:focus-visible { box-shadow: 0 0 0 3px #f0c878, 0 14px 22px #000c; }
+  .sleeve.playing { transform: translateY(-6px); filter: brightness(.6) saturate(.6); }
+  @media (max-width: 860px) {
+    .room { grid-template-columns: 1fr; padding: 0 10px; gap: 22px; }
+    .deck { position: static; max-width: 420px; width: 100%; margin: 0 auto; }
+    .top { padding: 10px 12px; gap: 10px; } .top p { display: none; } .top h1 { font-size: 17px; padding: 4px 12px; }
+    .crate { padding: 16px 10px 18px; border-width: 8px; }
+    .sleeves { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px 12px; }
+    .sleeve .name { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .deck.on.spin .disc { animation: none; } .disc, .arm i, .sleeve { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href={home + '#records'}>← {s.back}</a>
+  <h1>{s.title}</h1>
+  <p>{s.hint}</p>
+</header>
+<main class="room">
+  <section class="deck" id="deck" aria-label={lang === 'zh' ? '唱机' : 'Turntable'}>
+    <div class="player">
+      <div class="platter"><div class="disc" id="disc"><span class="lab" id="lab"></span></div></div>
+      <div class="arm"><i></i></div>
+      <span class="knob">33⅓</span>
+    </div>
+    <div class="card" id="card" aria-live="polite"><p class="empty">{s.empty}</p></div>
+  </section>
+  <section class="crate">
+    <h2><span>{s.title}</span><small>{fill(s.total, total)}</small></h2>
+    <div class="sleeves">
+      {records.map(r => (
+        <button class="sleeve" type="button" data-i={r.i} data-m={r.motif} style={`--b:${r.bg};--f:${r.fg};--k:${r.ink}`} aria-label={`${main(r.x)} · ${fill(s.plays, r.x.plays)}`}>
+          <span class="n">{r.x.plays}</span>
+          <span class="name">{main(r.x)}</span>
+          {r.x.year && <span class="yr">{r.x.year}</span>}
+        </button>
+      ))}
+    </div>
+  </section>
+</main>
+<script is:inline type="application/json" id="data" set:html={JSON.stringify({ s, lang, list: data })}></script>
+<script>import '../client/records.js';</script>
+</body>
+</html>

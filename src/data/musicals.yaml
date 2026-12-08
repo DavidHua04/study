@@ -1,0 +1,88 @@
+# 唱片架：音乐剧和歌舞片。顺序不用管，页面按 plays 从多到少排。
+# title    中文名（中文版显示）
+# original 原名（英文版显示）
+# aka      圈里的叫法，可不填
+# by       作曲/作者，可不填
+# year     首演或上映年份
+# kind     film = 电影，album = 概念专辑；舞台剧不填
+# plays    听过几遍（大多只听唱段）
+
+- title: 汉密尔顿
+  original: Hamilton
+  by: Lin-Manuel Miranda
+  year: 2015
+  plays: 47
+
+- title: EPIC
+  original: "EPIC: The Musical"
+  by: Jorge Rivera-Herrans
+  year: 2022
+  kind: album
+  plays: 43
+
+- title: 魔法满屋
+  original: Encanto
+  by: Lin-Manuel Miranda
+  year: 2021
+  kind: film
+  plays: 33
+
+- title: 马戏之王
+  original: The Greatest Showman
+  by: Benj Pasek, Justin Paul
+  year: 2017
+  kind: film
+  plays: 24
+
+- title: 悲惨世界
+  original: Les Misérables
+  by: Claude-Michel Schönberg, Alain Boublil
+  year: 1980
+  plays: 19
+
+- title: 1789：巴士底狱的恋人
+  original: "1789 : Les Amants de la Bastille"
+  year: 2012
+  plays: 14
+
+- title: 亚瑟王传奇
+  original: La Légende du roi Arthur
+  year: 2015
+  plays: 13
+
+- title: 摇滚红与黑
+  original: Le Rouge et le Noir
+  year: 2016
+  plays: 6
+
+- title: 罗密欧与朱丽叶
+  original: "Roméo et Juliette, de la haine à l'amour"
+  aka: 法罗朱
+  by: Gérard Presgurvic
+  year: 2001
+  plays: 4
+
+- title: 摇滚莫扎特
+  original: "Mozart, l'opéra rock"
+  aka: 法扎
+  year: 2009
+  plays: 3
+
+- title: 莫扎特！
+  original: Mozart!
+  aka: 德扎
+  by: Michael Kunze, Sylvester Levay
+  year: 1999
+  plays: 2
+
+- title: 猫
+  original: Cats
+  by: Andrew Lloyd Webber
+  year: 1981
+  plays: 2
+
+- title: 玛蒂尔达
+  original: Matilda the Musical
+  by: Tim Minchin
+  year: 2010
+  plays: 2
