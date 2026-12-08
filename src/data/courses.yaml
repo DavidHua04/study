@@ -1,0 +1,53 @@
+# 证书墙：学完的网课，一年一面。年份照写，新的一年加在最下面；同一年里按学完的先后。
+# 来源是主页 davidhua04.github.io 的 Online Courses 那一节，两边改的时候记得一起改。
+# school 学校或频道（要在 src/components/Certs.astro 的 SCHOOLS 里有一行，没有的会用默认的框和颜色）
+# code   课号（没有就不填，框里会直接写课名）
+# title  英文课名；zh 中文课名
+# url    课程主页
+# note   想多说的一句（en 是英文版的；不填就没有）
+
+2022:
+  - { school: Yale, code: PHIL 176, title: Death, zh: 死亡, url: "https://oyc.yale.edu/death/phil-176" }
+
+2023:
+  - { school: MIT, code: "18.01", title: Single Variable Calculus, zh: 单变量微积分, url: "https://ocw.mit.edu/courses/mathematics/18-01sc-single-variable-calculus-fall-2010/syllabus/" }
+  - { school: MIT, code: "18.02", title: Multivariable Calculus, zh: 多变量微积分, url: "https://ocw.mit.edu/courses/mathematics/18-02sc-multivariable-calculus-fall-2010/" }
+  - school: 3Blue1Brown
+    title: Essence of Calculus
+    zh: 微积分的本质
+    url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+    note: 把数学画出来，这个想法太好了。什么时候都能拿出来看，看着就开心。
+    en: The idea of visualizing maths is great. You can watch it any time and just have fun.
+  - school: MIT
+    code: "18.06"
+    title: Linear Algebra
+    zh: 线性代数
+    url: "https://ocw.mit.edu/courses/mathematics/18-06sc-linear-algebra-fall-2011/syllabus/"
+    note: 2023 年 5 月 15 日，88 岁的 Gilbert Strang 上完了 18.06 的最后一课，结束了他在 MIT 61 年的教学和研究。他的线性代数已经、也还会影响一代又一代的学生。向这位先生致以最高的敬意。
+    en: On May 15, 2023, Gilbert Strang taught his last 18.06 class, ending a 61-year career at MIT at the age of 88. His linear algebra has shaped generations of students and will keep doing so. My highest respect to this esteemed gentleman.
+  - { school: 3Blue1Brown, title: Essence of Linear Algebra, zh: 线性代数的本质, url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" }
+
+2024:
+  - { school: MIT, code: "6.001", title: Structure and Interpretation of Computer Programs, zh: 计算机程序的构造和解释, url: "https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/" }
+  - { school: MIT, code: 6.042J, title: Mathematics for Computer Science, zh: 计算机科学中的数学, url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" }
+  - { school: MIT, code: "14.01", title: Principles of Microeconomics, zh: 微观经济学原理, url: "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/" }
+  - { school: UCLA, code: PSYCH 135, title: Social Psychology, zh: 社会心理学, url: "https://catalog.registrar.ucla.edu/course/2023/PSYCH135?siteYear=2023" }
+
+2025:
+  - { school: CMU, code: 05-863, title: Introduction to Human-Computer Interaction for Technology Executives, zh: 写给技术主管的人机交互导论, url: "https://www.cs.cmu.edu/~bam/uicourse/08763fall15/" }
+  - { school: CMU, code: 05-440, title: Interaction Techniques, zh: 交互技术, url: "https://www.cs.cmu.edu/~bam/uicourse/05440inter2025/" }
+  - { school: CMU, code: 15-213, title: Introduction to Computer Systems, zh: 计算机系统导论（CSAPP）, url: "https://csapp.cs.cmu.edu/3e/home.html" }
+  - { school: Harvard, code: CS50 AI, title: Introduction to AI with Python, zh: 用 Python 入门人工智能, url: "https://cs50.harvard.edu/ai/2020/" }
+  - { school: Berkeley, code: CS188, title: Introduction to Artificial Intelligence, zh: 人工智能导论, url: "https://inst.eecs.berkeley.edu/~cs188/sp25/" }
+  - { school: Coursera, title: "Supervised Machine Learning: Regression and Classification", zh: 监督式机器学习：回归与分类, url: "https://www.coursera.org/learn/machine-learning" }
+
+2026:
+  - { school: MIT, code: 6.046J, title: Design and Analysis of Algorithms, zh: 算法设计与分析, url: "https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/" }
+  - { school: UW–Madison, code: CS571, title: Building User Interfaces, zh: 构建用户界面, url: "https://cs571.org/" }
+  - { school: Stanford, code: CS144, title: Introduction to Computer Networking, zh: 计算机网络导论, url: "https://cs144.github.io/" }
+  - { school: UMass, title: "Computer Networking: A Top-Down Approach", zh: 计算机网络：自顶向下方法, url: "https://gaia.cs.umass.edu/kurose_ross/lectures.php" }
+  - { school: USTC, title: "Computer Networking: A Top-Down Approach", zh: 计算机网络：自顶向下方法, url: "https://www.bilibili.com/video/BV1JV411t7ow/" }
+  - { school: USTC, title: Advanced Computer Networking, zh: 高级计算机网络, url: "https://www.bilibili.com/video/BV1BL4y1J7vh" }
+  - { school: MIT, code: 6.S191, title: Introduction to Deep Learning, zh: 深度学习导论, url: "https://introtodeeplearning.com/" }
+  - { school: Stanford, code: CS149, title: Parallel Computing, zh: 并行计算, url: "https://www.youtube.com/watch?v=V1tINV2-9p4&list=PLoROMvodv4rMp7MTFr4hQsDEcX7Bx6Odp&index=1" }
+  - { school: MIT, code: "6.824", title: Distributed Systems, zh: 分布式系统, url: "https://pdos.csail.mit.edu/6.824/schedule.html" }

@@ -1,0 +1,225 @@
+---
+// 证书墙：学完的网课，一年一面墙，每门课一张装了框的结业证书，挂在各自的钉子上。数据在 src/data/courses.yaml。
+// 点一张，它从墙上取下来摊在眼前：书房自己发的证书，写着课名、学校、年份，底下一句附言和去上课的链接。
+// 墙上留着一块没晒褪色的印子，挂回去就盖上。证书是书房发的，不是学校发的，所以印章和签名都是书房的。
+import { parse } from 'yaml';
+import raw from '../data/courses.yaml?raw';
+import { text, root, type Lang } from '../lib/text';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang], s = t.certs;
+type Course = { school: string; code?: string; title: string; zh: string; url: string; note?: string; en?: string };
+
+// 学校：中文名、印章上的字、框的样式、绶带的颜色。没列的学校用最后一行
+const SCHOOLS: Record<string, { zh: string; mark: string; frame: string; c: string }> = {
+  MIT: { zh: '麻省理工学院', mark: 'MIT', frame: 'gilt', c: '#8a1f1a' },
+  Yale: { zh: '耶鲁大学', mark: 'Y', frame: 'ebony', c: '#1f3a6a' },
+  '3Blue1Brown': { zh: '3Blue1Brown', mark: 'π', frame: 'oak', c: '#2a5a8a' },
+  UCLA: { zh: '加州大学洛杉矶分校', mark: 'UCLA', frame: 'walnut', c: '#2a4a7a' },
+  CMU: { zh: '卡内基梅隆大学', mark: 'CMU', frame: 'walnut', c: '#7a1a1a' },
+  Harvard: { zh: '哈佛大学', mark: 'H', frame: 'gilt', c: '#6a1420' },
+  Berkeley: { zh: '加州大学伯克利分校', mark: 'Cal', frame: 'oak', c: '#1f3a5a' },
+  Coursera: { zh: 'Coursera', mark: 'C', frame: 'ebony', c: '#1f4a8a' },
+  'UW–Madison': { zh: '威斯康星大学麦迪逊分校', mark: 'W', frame: 'walnut', c: '#8a1a1a' },
+  Stanford: { zh: '斯坦福大学', mark: 'S', frame: 'gilt', c: '#7a1a14' },
+  UMass: { zh: '马萨诸塞大学阿默斯特分校', mark: 'UM', frame: 'oak', c: '#5a1a1a' },
+  USTC: { zh: '中国科学技术大学', mark: '科大', frame: 'ebony', c: '#1a3a7a' },
+  '': { zh: '', mark: '✦', frame: 'walnut', c: '#4a3a2a' },
+};
+const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967296; };
+const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
+
+const list: Record<string, unknown>[] = [];
+const years = Object.entries(parse(raw) as Record<string, Course[]>).map(([year, courses]) => ({
+  year,
+  certs: courses.map(c => {
+    const sc = SCHOOLS[c.school] ?? { ...SCHOOLS[''], zh: c.school };
+    const school = lang === 'zh' ? sc.zh : c.school, title = lang === 'zh' ? c.zh : c.title;
+    const k = hash(c.school + c.title + year);
+    list.push({ school, other: lang === 'zh' && sc.zh !== c.school ? c.school : '', code: c.code ?? '', title, sub: lang === 'zh' ? c.title : '', year, url: c.url,
+      note: (lang === 'zh' ? c.note : c.en) ?? '', mark: sc.mark, c: sc.c });
+    // 挂法：大小、高低、歪多少都由课名定，每次打开都一样
+    return { i: list.length - 1, school: lang === 'zh' ? sc.zh : c.school, code: c.code, title, mark: sc.mark, frame: sc.frame, c: sc.c, note: !!c.note,
+      w: [196, 218, 240][Math.floor(k * 3)], dy: [0, 16, 30][Math.floor(hash(c.title) * 3)], r: ((k * 7 % 1) - .5) * 2.4 };
+  }),
+}));
+const total = list.length, home = root(lang);
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={s.desc}>
+<title>{s.title} · {t.site}</title>
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href={new URL(root('en') + 'certs/', Astro.site).href}>
+<link rel="alternate" hreflang="zh" href={new URL(root('zh') + 'certs/', Astro.site).href}>
+<style is:global>
+  html { background: #120c08; }
+  body { margin: 0; min-height: 100vh; color: #2a2118; font-family: 'Courier Prime', monospace;
+    background: radial-gradient(ellipse at 50% 0%, #ffd8a01c, transparent 55%), radial-gradient(ellipse at 50% 120%, #0008, transparent 60%),
+      repeating-linear-gradient(90deg, #4c3a22 0 34px, #57442a 34px 56px, #33261a 56px 57.5px); }
+  html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
+  .top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: linear-gradient(#120c08f2, #120c08cc 70%, #120c0800); }
+  .top a.home { color: #e8d6b0; text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .top a.home:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top h1 { margin: 0; padding: 6px 18px; font: 700 20px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .12em; color: #2a1a0c; background: linear-gradient(135deg, #8a6428, #d8b062 45%, #a07832 60%, #6a4a18); box-shadow: 0 2px 6px #0008, inset 0 0 0 1px #f0d08066; }
+  .top p { margin: 0 0 0 auto; color: #c8b490; font-size: 14px; opacity: .8; }
+  main { max-width: 1180px; margin: 0 auto 80px; padding: 0 28px; }
+
+  /* 一年一面：顶上一根挂画线，一块铜牌写着年份 */
+  .year { position: relative; margin-top: 30px; padding: 34px 0 40px; }
+  .year::before { content: ""; position: absolute; left: -28px; right: -28px; top: 0; height: 10px; background: linear-gradient(#5a3a1e, #3a2412); border-top: 1px solid #a07850; box-shadow: 0 4px 8px #0007; }
+  .year h2 { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 6px; }
+  .year h2 span { padding: 3px 16px; font: 700 17px/1.5 Georgia, 'Noto Serif SC', serif; letter-spacing: .2em; color: #2a1a0c; background: linear-gradient(135deg, #7a5420, #c8a050 45%, #9a7030 60%, #5a3c10); box-shadow: 0 1px 3px #000a, inset 0 0 0 1px #f0d08055; }
+  .year h2 small { color: #d8c49a; font-size: 13px; }
+  .wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px 34px; }
+
+  /* 一张：钉子、挂绳、框、纸 */
+  .cert { position: relative; width: var(--w); padding: calc(34px + var(--dy)) 0 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+  .cert .nail { position: absolute; left: 50%; top: var(--dy); width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0d080, #a07832 60%, #4a3010); box-shadow: 1px 2px 3px #000a; z-index: 2; }
+  .cert .cord { position: absolute; left: 18%; top: calc(var(--dy) + 4px); width: 64%; height: 34px; overflow: visible; }
+  .cert .cord path { fill: none; stroke: #2a1a0c; stroke-width: 1.4; }
+  .cert .hang { display: block; transform-origin: 50% -30px; transform: rotate(var(--r)); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .cert:hover .hang, .cert:focus-visible .hang { transform: rotate(calc(var(--r) * -1.4)) translateY(-2px); }
+  .cert:focus-visible { outline: none; } .cert:focus-visible .frame { outline: 3px solid #f0c878; outline-offset: 3px; }
+  .frame { display: block; padding: 11px; box-shadow: 6px 12px 18px #000b, inset 0 0 0 1px #0008; }
+  .frame[data-f=gilt] { background: linear-gradient(135deg, #6a4a18, #b8903e 30%, #7a5620 50%, #c49a48 75%, #5a3c12); box-shadow: 6px 12px 18px #000b, inset 0 0 0 1px #2a1a08, inset 0 0 0 3px #e8c87855, inset 0 0 0 8px #0000, inset 0 0 0 9px #3a2408; }
+  .frame[data-f=walnut] { background: linear-gradient(135deg, #3a2412, #5a3a1e 40%, #2a180c); box-shadow: 6px 12px 18px #000b, inset 0 0 0 1px #0a0604, inset 0 0 0 3px #a0785033; }
+  .frame[data-f=ebony] { padding: 8px; background: linear-gradient(135deg, #1c1410, #2e2420 50%, #120c0a); box-shadow: 6px 12px 18px #000b, inset 0 0 0 1px #000, inset 0 0 0 2px #e8c87844; }
+  .frame[data-f=oak] { background: linear-gradient(135deg, #8a6a40, #a8865a 40%, #6a4a2a); box-shadow: 6px 12px 18px #000b, inset 0 0 0 1px #2a1a0c, inset 0 0 0 3px #f0e0b044; }
+  /* 纸：双线边框，上面印着“结业证书” */
+  .paper { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 4 / 3; padding: 7% 9% 9%; box-sizing: border-box; container-type: inline-size; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 45%, #f0e6cc, #ddd0ac 85%), #e6dabc; color: #2a1e10;
+    box-shadow: inset 0 0 0 5px #e8dcbc, inset 0 0 0 6px #7a6040, inset 0 0 0 8px #e8dcbc, inset 0 0 0 8.8px #7a6040, inset 0 0 18px #5a3a1455; }
+  .paper .kick { font: 400 5.4cqi/1.2 Georgia, 'Noto Serif SC', serif; letter-spacing: .3em; text-transform: uppercase; color: #6a5236; }
+  .paper .sch { margin-top: 1.5cqi; font: italic 6.6cqi/1.2 Georgia, 'Noto Serif SC', serif; color: #5a4024; }
+  .paper .code { margin-top: 1cqi; font: 700 12.5cqi/1.05 Georgia, 'Noto Serif SC', serif; color: var(--c); letter-spacing: .02em; }
+  .paper .ttl { margin-top: 2cqi; max-width: 82%; font: 700 6.4cqi/1.25 'Noto Serif SC', Georgia, serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .paper .ttl.big { font-size: 8.6cqi; }
+  .paper .yr { position: absolute; left: 11%; bottom: 9%; font: 5cqi/1 Georgia, serif; letter-spacing: .14em; color: #6a5236; }
+  .paper .seal { position: absolute; right: 9%; bottom: 7%; width: 15cqi; }
+  .paper .ink { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #0000 55%, #5a3a1440); pointer-events: none; }
+  .note-pin { position: absolute; right: -8px; top: calc(28px + var(--dy)); z-index: 3; width: 22px; height: 28px; background: #ece1c4; box-shadow: 1px 2px 3px #0008; transform: rotate(8deg); }
+  .note-pin::after { content: ""; position: absolute; left: 5px; right: 5px; top: 8px; height: 10px; background: repeating-linear-gradient(#0000 0 2px, #6a5236 2px 3px); opacity: .6; }
+  /* 印章：红色火漆，底下两条绶带，颜色跟学校 */
+  .wax { position: relative; display: block; aspect-ratio: 1; }
+  .wax::before, .wax::after { content: ""; position: absolute; top: 55%; width: 34%; height: 70%; background: var(--c); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: inset 0 0 0 1px #0004; }
+  .wax::before { left: 18%; transform: rotate(14deg); } .wax::after { right: 18%; transform: rotate(-14deg); }
+  .wax b { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #f0c8b8; font: 700 calc(var(--sz, 1) * 1em)/1 Georgia, 'Noto Serif SC', serif;
+    background: radial-gradient(circle at 38% 34%, #c0483a, #8a1f1a 55%, #5a0e0a); box-shadow: 0 0 0 2px #7a1a14, inset 0 0 0 3px #a8302455, 1px 2px 3px #0008;
+    clip-path: polygon(50% 0, 62% 4%, 74% 2%, 82% 12%, 94% 18%, 96% 32%, 100% 46%, 96% 60%, 98% 74%, 86% 84%, 78% 96%, 64% 96%, 50% 100%, 36% 97%, 24% 98%, 14% 86%, 4% 76%, 4% 62%, 0 48%, 4% 34%, 6% 20%, 18% 12%, 26% 2%, 38% 4%); }
+  .paper .wax b { font-size: 4.6cqi; }
+  /* 取下来以后，墙上留下一块没晒褪色的印子 */
+  .cert.out .frame { visibility: hidden; }
+  .cert.out .hang { background: #5e4a2e; box-shadow: inset 0 0 14px #0005; }
+  .cert.out .note-pin { visibility: hidden; }
+
+  /* 摊开的证书 */
+  dialog { width: min(780px, calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 0; border: 0; background: none; overflow: visible; color: #2a1e10; }
+  dialog::backdrop { background: radial-gradient(ellipse at 50% 45%, #1a100a99, #0a0604ee); }
+  dialog[open] .sheet { animation: lift .45s cubic-bezier(.2, .9, .3, 1.15); }
+  @keyframes lift { from { transform: translateY(40px) rotate(-3deg) scale(.86); opacity: 0; } }
+  .sheet { position: relative; box-sizing: border-box; max-height: calc(100vh - 28px); overflow: auto; padding: 46px 56px 30px; text-align: center; transform: rotate(-.6deg);
+    background: radial-gradient(ellipse at 50% 40%, #f4ead2, #e0d2ae 80%, #cfbe94), #e8dcbc; box-shadow: 0 30px 60px #000c, inset 0 0 50px #7a5a2a44; }
+  .sheet::before { content: ""; position: absolute; inset: 14px; border: 2px solid #7a6040; outline: 1px solid #7a6040; outline-offset: -7px; pointer-events: none;
+    background: radial-gradient(circle at 0 0, #7a6040 0 3px, #0000 3.5px), radial-gradient(circle at 100% 0, #7a6040 0 3px, #0000 3.5px), radial-gradient(circle at 0 100%, #7a6040 0 3px, #0000 3.5px), radial-gradient(circle at 100% 100%, #7a6040 0 3px, #0000 3.5px); }
+  .sheet .issuer { margin: 0; font: 400 13px/1.4 Georgia, 'Noto Serif SC', serif; letter-spacing: .5em; text-transform: uppercase; color: #6a5236; }
+  .sheet h2 { margin: 6px 0 18px; font: 700 clamp(26px, 4.4vw, 40px)/1.15 Georgia, 'Noto Serif SC', serif; letter-spacing: .06em; color: #3a2410; }
+  html[lang=zh] .sheet h2 { letter-spacing: .4em; text-indent: .4em; }
+  .sheet .rule { display: flex; align-items: center; justify-content: center; gap: 10px; margin: -8px auto 18px; color: #7a6040; }
+  .sheet .rule::before, .sheet .rule::after { content: ""; width: 90px; height: 1px; background: #7a6040; }
+  .sheet .line { margin: 0; font: italic 16px/1.5 Georgia, 'LXGW WenKai', serif; color: #5a4430; }
+  .sheet .name { margin: 4px auto 10px; width: fit-content; padding: 0 26px 2px; border-bottom: 1px solid #7a6040; font: italic 700 clamp(26px, 4vw, 36px)/1.3 Georgia, serif; color: #2a1a0c; }
+  html[lang=zh] .sheet .name { font: 700 clamp(26px, 4vw, 34px)/1.3 'Noto Serif SC', serif; font-style: normal; letter-spacing: .3em; text-indent: .3em; }
+  .sheet .course { margin: 8px 0 4px; font: 700 clamp(20px, 3.2vw, 28px)/1.3 'Noto Serif SC', Georgia, serif; color: #2a1a0c; }
+  .sheet .course .code { display: block; margin-bottom: 2px; font: 700 15px/1.4 Georgia, serif; letter-spacing: .2em; color: var(--c); }
+  .sheet .sub { margin: 0 0 6px; font: italic 14px/1.4 Georgia, serif; color: #6a5236; }
+  .sheet .at { margin: 10px 0 0; font-size: 16px; } .sheet .at b { font-family: 'Noto Serif SC', Georgia, serif; }
+  .sheet .when { margin: 2px 0 0; font: italic 15px/1.5 Georgia, 'LXGW WenKai', serif; color: #5a4430; }
+  .sheet .note { position: relative; max-width: 500px; margin: 22px auto 0; padding: 14px 18px 12px; text-align: left; font-size: 15px; line-height: 1.6; background: #faf3e0; box-shadow: 2px 5px 12px #0004; transform: rotate(.8deg); }
+  .sheet .note::before { content: ""; position: absolute; left: 50%; top: -10px; width: 60px; height: 18px; margin-left: -30px; background: #e8d8a8cc; box-shadow: 0 1px 2px #0003; transform: rotate(-3deg); }
+  .sheet .note[hidden] { display: none; }
+  .sheet .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 18px; margin-top: 24px; }
+  .sheet .sign { text-align: center; } .sheet .sign svg { display: block; width: 150px; height: 44px; margin: 0 auto; }
+  .sheet .sign span { display: block; padding-top: 3px; border-top: 1px solid #7a6040; font: 12px/1.4 Georgia, 'LXGW WenKai', serif; letter-spacing: .2em; color: #6a5236; }
+  .sheet .foot .wax { width: 86px; } .sheet .foot .wax b { font-size: 19px; }
+  .sheet .fine { text-align: center; font: italic 12px/1.4 Georgia, 'LXGW WenKai', serif; color: #7a6448; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; padding: 9px 16px; min-height: 44px; box-sizing: border-box; border: 2px solid #4a2c16; background: #4a2c16; color: #f3e6c4; text-decoration: none; font: inherit; font-size: 16px; cursor: pointer; }
+  .btn.back { background: none; color: #2a2118; } .btn:hover { filter: brightness(1.15); } .btn.back:hover { background: #4a2c1622; }
+  @media (max-width: 760px) {
+    main { padding: 0 10px; }
+    .top { padding: 10px 12px; gap: 10px; } .top p { display: none; } .top h1 { font-size: 17px; padding: 4px 12px; }
+    .year::before { left: -10px; right: -10px; }
+    .wall { gap: 0 16px; } .cert { width: min(var(--w), 44vw); }
+    .frame { padding: 7px; } .frame[data-f=ebony] { padding: 5px; }
+    .sheet { padding: 34px 26px 24px; } .sheet::before { inset: 9px; }
+    .sheet .foot { grid-template-columns: 1fr auto; } .sheet .fine { grid-column: 1 / -1; order: 3; }
+  }
+  @media (max-height: 720px) { .sheet { padding-top: 30px; } .sheet h2 { margin-bottom: 12px; } .sheet .note { margin-top: 14px; } .sheet .foot { margin-top: 12px; } .acts { margin-top: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .cert .hang { transition: none; } dialog[open] .sheet { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href={home + '#certs'}>← {s.back}</a>
+  <h1>{s.title}</h1>
+  <p>{fill(total === 1 ? s.one : s.count, total)} · {s.hint}</p>
+</header>
+<main>
+  {years.map(y => (
+    <section class="year">
+      <h2><span>{y.year}</span><small>{fill(y.certs.length === 1 ? s.one : s.count, y.certs.length)}</small></h2>
+      <div class="wall">
+        {y.certs.map(x => (
+          <button class="cert" type="button" data-i={x.i} aria-haspopup="dialog" aria-label={`${x.school} ${x.code ?? ''} ${x.title}`} style={`--w:${x.w}px;--dy:${x.dy}px;--r:${x.r.toFixed(2)}deg;--c:${x.c}`}>
+            <span class="nail"></span>
+            <svg class="cord" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q30 14 50 0 Q70 14 100 34" vector-effect="non-scaling-stroke"/></svg>
+            {x.note && <span class="note-pin" aria-hidden="true"></span>}
+            <span class="hang"><span class="frame" data-f={x.frame}><span class="paper">
+              <span class="kick">{s.kick}</span>
+              <span class="sch">{x.school}</span>
+              {x.code && <span class="code">{x.code}</span>}
+              <span class={x.code ? 'ttl' : 'ttl big'}>{x.title}</span>
+              <span class="yr">{y.year}</span>
+              <span class="seal"><span class="wax"><b>{x.mark}</b></span></span>
+              <span class="ink"></span>
+            </span></span></span>
+          </button>
+        ))}
+      </div>
+    </section>
+  ))}
+</main>
+<dialog id="dlg" aria-labelledby="dh">
+  <div class="sheet" id="sheet">
+    <p class="issuer">{t.site}</p>
+    <h2 id="dh">{s.head}</h2>
+    <div class="rule">✦</div>
+    <p class="line">{s.certify}</p>
+    <p class="name">{s.name}</p>
+    <p class="line">{s.done}</p>
+    <p class="course"><span class="code" id="dc"></span><span id="dt"></span></p>
+    <p class="sub" id="ds"></p>
+    <p class="at">{s.from} <b id="da"></b></p>
+    <p class="when" id="dy"></p>
+    <p class="note" id="dn" hidden></p>
+    <div class="foot">
+      <div class="sign">
+        <svg viewBox="0 0 150 44" aria-hidden="true"><path d="M8 32 C18 8 26 6 24 22 C22 36 30 34 40 18 C44 12 46 26 52 24 C60 20 62 10 70 22 C76 32 84 14 92 20 C100 26 104 30 114 16 C120 8 126 20 142 14" fill="none" stroke="#1a2440" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>{s.sign}</span>
+      </div>
+      <span class="wax" id="dw"><b id="dm"></b></span>
+      <p class="fine">{s.fine}</p>
+    </div>
+    <div class="acts">
+      <a class="btn" id="dg" href="#" target="_blank" rel="noopener">{s.go}</a>
+      <button type="button" class="btn back" id="dx">{s.close}</button>
+    </div>
+  </div>
+</dialog>
+<script is:inline type="application/json" id="data" set:html={JSON.stringify({ s, list })}></script>
+<script>import '../client/certs.js';</script>
+</body>
+</html>

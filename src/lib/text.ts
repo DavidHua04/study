@@ -36,6 +36,11 @@ export const text = {
       title: '幻灯机', desc: '电影、动画和剧集，一盒一类。', back: '回到书房', close: '取下来', hint: '挑一片放进幻灯机。',
       empty: '幻灯机还没点亮。', count: '{} 片', set: '同一套还有：', boxes: {} as Record<string, string>,
     },
+    certs: {
+      title: '证书墙', desc: '学完的网课，一年挂一面墙。', back: '回到书房', close: '挂回去', hint: '点一张取下来看看。',
+      count: '{} 门课', one: '{} 门课', kick: '结业证书', head: '结业证书', certify: '兹证明', name: '华祎恺', done: '已学完',
+      from: '授课', year: '{} 年', go: '去上课 ↗', fine: '书房自己发的，没有学分。', sign: '书房',
+    },
   },
   en: {
     site: 'The Study', desc: 'Everything I love doing, kept in one room.', back: 'Back to the study', enter: 'Step inside',
@@ -67,6 +72,11 @@ export const text = {
       title: 'Magic Lantern', desc: 'Films, animation and series, a box for each.', back: 'Back to the study', close: 'Take it out', hint: 'Slide one into the lantern.',
       empty: 'The lantern is dark.', count: '{} slides', set: 'In the same set:',
       boxes: { 动画电影: 'Animated films', 动画剧集: 'Animated series', 电影: 'Films', 剧集: 'Series' } as Record<string, string>,
+    },
+    certs: {
+      title: 'Certificates', desc: 'Online courses I finished, one wall a year.', back: 'Back to the study', close: 'Hang it back', hint: 'Take one down for a closer look.',
+      count: '{} courses', one: '{} course', kick: 'Certificate', head: 'Certificate of Completion', certify: 'This is to certify that', name: 'David Hua', done: 'has completed',
+      from: 'Taught at', year: 'in the year {}', go: 'Go to the course ↗', fine: 'Issued by the Study itself. No credit, all interest.', sign: 'The Study',
     },
   },
 } as const;

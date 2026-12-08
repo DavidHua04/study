@@ -13,7 +13,7 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   notebook: { p: [980, 485, 336] },
   // 名片：去主页看简历
   namecard: { p: [1058, 485, 172], go: cv() },
-  certs: { p: [1070, 250, 0] },
+  certs: { p: [1070, 250, 0], go: root(lang) + 'certs/' },
   gear: { p: [245, 270, 0] },
   instruments: { p: [230, 524, 0] },
   shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
