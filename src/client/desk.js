@@ -79,8 +79,9 @@ function show(id) {
   card.hidden = !id;
   document.body.classList.toggle('near', !!id);
   if (!id) return;
-  const [name, line] = t.spots[id], go = spots[id].go;
-  card.innerHTML = `<h2>${name}</h2><p>${line}</p>${go ? '' : `<p class="soon">${t.building}</p>`}<div class="acts">${go ? `<a class="btn" href="${go}">${t.enter}</a>` : ''}<a class="btn back" href="#">${t.back}</a></div>`;
+  // 第三项是一串条目：写完了的东西，不用再说“还在布置”
+  const [name, line, list] = t.spots[id], go = spots[id].go;
+  card.innerHTML = `<h2>${name}</h2><p>${line}</p>${list ? `<ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` : go ? '' : `<p class="soon">${t.building}</p>`}<div class="acts">${go ? `<a class="btn" href="${go}">${t.enter}</a>` : ''}<a class="btn back" href="#">${t.back}</a></div>`;
 }
 function route() {
   const id = location.hash.slice(1), ok = spots[id] ? id : null, was = current;

@@ -7,10 +7,11 @@ export const text = {
     spots: {
       map: ['世界地图', '食案卷宗：搬到哪里，就吃遍哪里的餐厅。'],
       shelf: ['书架', '喜欢、看过不止一遍的书、电影、剧集和动漫。'],
-      records: ['一排唱片', '音乐剧和歌舞片，翻来覆去听的唱段。'],
+      records: ['一排唱片', '音乐剧和歌舞片，还有随机播放的单曲。'],
       notebook: ['笔记本', '写作。'],
       certs: ['墙上的证书', '学过的网课。'],
       gear: ['衣帽钩上的运动装备', '运动。'],
+      instruments: ['墙角落灰的乐器', '都学过，现在大多不会了。', ['钢琴：小学学了 8 年', '次中音号：在交响乐团吹了 2 年', '小号：在鼓号队吹了 1 年', '口琴：学了 2 年', '现在唯一还能吹得又响又流畅的：口哨。不算乐器。']],
       secret: ['一本凸出来的书', '书脊上写着“勿动”。'],
       namecard: ['一张名片', '学历、经历和简历，在主页上。'],
     },
@@ -25,8 +26,10 @@ export const text = {
       hint: '拉开一个抽屉。',
     },
     records: {
-      title: '唱片架', desc: '音乐剧和歌舞片，大多只听唱段。', back: '回到书房', close: '放回去', hint: '挑一张放到唱机上。',
+      title: '唱片架', desc: '上层是音乐剧和歌舞片，下层是平时随机播放的单曲。', back: '回到书房', close: '放回去', hint: '挑一张放到唱机上。',
       empty: '唱机空着。', plays: '听了 {} 遍', total: '一共 {} 遍', by: '作曲', aka: '也叫', film: '电影', album: '概念专辑', stage: '舞台剧',
+      lp: '音乐剧', singles: '单曲', artist: '音乐人', from: '出自', all: '全部作品', allNote: '整箱都喜欢，挑不出哪一首。', unknown: '作者不详',
+      crates: {} as Record<string, string>,
     },
   },
   en: {
@@ -35,10 +38,11 @@ export const text = {
     spots: {
       map: ['World map', 'The Food Files: wherever I move, I eat my way through the restaurants.'],
       shelf: ['Bookshelf', 'Books, films, series and anime I love and keep coming back to.'],
-      records: ['Records', 'Musicals and movie musicals, played over and over.'],
+      records: ['Records', 'Musicals, movie musicals and the singles on shuffle.'],
       notebook: ['Notebook', 'Writing.'],
       certs: ['Certificates', 'Online courses.'],
       gear: ['Sports gear', 'Sports.'],
+      instruments: ['Dusty instruments', 'I learned all of these. Most of it is gone now.', ['Piano: eight years, through primary school', 'Euphonium: two years in the school orchestra', 'Trumpet: one year in the drum and bugle band', 'Harmonica: two years', 'The only one still loud and fluent: whistling. Not an instrument.']],
       namecard: ['Calling card', 'Education, experience and my CV, on the homepage.'],
     },
     shelf: {
@@ -48,8 +52,10 @@ export const text = {
       shelves: { 中国文学: 'Chinese literature', 外国文学: 'World literature', 科幻: 'Science fiction', 思想与科学: 'Ideas and science', 童书: "Children's books" } as Record<string, string>,
     },
     records: {
-      title: 'Records', desc: 'Musicals and movie musicals, mostly just the songs.', back: 'Back to the study', close: 'Put it back', hint: 'Pick one for the turntable.',
+      title: 'Records', desc: 'Musicals up top, and the singles I keep on shuffle below.', back: 'Back to the study', close: 'Put it back', hint: 'Pick one for the turntable.',
       empty: 'Nothing on the turntable.', plays: 'Played {} times', total: '{} plays in all', by: 'Music by', aka: 'Also called', film: 'Film', album: 'Concept album', stage: 'Stage',
+      lp: 'Musicals', singles: 'Singles', artist: 'By', from: 'From', all: 'Everything', allNote: 'The whole box. No favourites.', unknown: 'Unknown',
+      crates: { 电影: 'Film', 动画与游戏: 'Animation and games', 古典与交响: 'Classical and orchestral', 独奏: 'Soloists', 歌: 'Songs' } as Record<string, string>,
     },
   },
 } as const;

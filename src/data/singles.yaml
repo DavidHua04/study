@@ -1,0 +1,76 @@
+# 唱片架下层：7 寸单曲。一格一类，类名随便改、随便加（英文版的类名在 src/lib/text.ts 的 records.crates）。
+# 每格里按音乐人分组：
+#   by     音乐人/作曲
+#   all    true = 全部作品都喜欢，不用一首首列
+#   songs  一首首列：title 原名；zh 中文名（有才填）；from 出自哪里（中文）；from_en 英文版显示的出处
+
+电影:
+  # 汉斯·季默：Time 和加勒比海盗是我点的，其余是按“宏大”挑的，不喜欢就删
+  - by: Hans Zimmer
+    songs:
+      - { title: Time, from: 盗梦空间, from_en: Inception }
+      - { title: Dream Is Collapsing, from: 盗梦空间, from_en: Inception }
+      - { title: Cornfield Chase, from: 星际穿越, from_en: Interstellar }
+      - { title: No Time for Caution, from: 星际穿越, from_en: Interstellar }
+      - { title: Why So Serious?, from: 蝙蝠侠：黑暗骑士, from_en: The Dark Knight }
+      - { title: Rise, from: 蝙蝠侠：黑暗骑士崛起, from_en: The Dark Knight Rises }
+      - { title: Now We Are Free, from: 角斗士, from_en: Gladiator }
+      - { title: The Battle, from: 角斗士, from_en: Gladiator }
+      - { title: Flight, from: 超人：钢铁之躯, from_en: Man of Steel }
+      - { title: Supermarine, from: 敦刻尔克, from_en: Dunkirk }
+      - { title: Paul's Dream, from: 沙丘, from_en: Dune }
+      - { title: A Way of Life, from: 最后的武士, from_en: The Last Samurai }
+      - { title: Chevaliers de Sangreal, from: 达·芬奇密码, from_en: The Da Vinci Code }
+      - { title: Discombobulate, from: 大侦探福尔摩斯, from_en: Sherlock Holmes }
+      - { title: He's a Pirate, from: 加勒比海盗, from_en: Pirates of the Caribbean }
+  - by: Ramin Djawadi
+    songs:
+      - { title: Pacific Rim, from: 环太平洋, from_en: Pacific Rim }
+  - by: Ennio Morricone
+    songs:
+      - { title: Titoli, from: 荒野大镖客, from_en: A Fistful of Dollars }
+  - by: William Stromberg
+    songs:
+      - { title: China Gets the Bomb, from: 纪录片《三位一体及其后》, from_en: Trinity and Beyond }
+
+动画与游戏:
+  - by: Brad Breeck
+    songs:
+      - { title: Gravity Falls Theme, zh: 怪诞小镇主题曲, from: 怪诞小镇, from_en: Gravity Falls }
+  - by: Evan Call
+    songs:
+      - { title: Zoltraak, from: 葬送的芙莉莲, from_en: "Frieren: Beyond Journey's End" }
+  # 原曲是芬兰乐队 Dreamtale 的器乐曲，因为魔兽世界的同人视频才叫“亡灵序曲”
+  - by: Dreamtale
+    songs:
+      - { title: The Dawn, zh: 亡灵序曲, from: 魔兽世界, from_en: World of Warcraft (fan video) }
+
+古典与交响:
+  - by: Antonio Vivaldi
+    songs:
+      - { title: Le quattro stagioni, zh: 四季 }
+  - by: Johann Pachelbel
+    songs:
+      - { title: Canon in D, zh: 卡农 }
+  - by: Mykola Leontovych
+    songs:
+      - { title: Carol of the Bells, zh: 圣诞颂歌 }
+  - by: 李旭昊
+    songs:
+      - { title: 钢铁洪流进行曲, from: 2019 年国庆阅兵, from_en: 2019 National Day parade }
+  # 作者没查到
+  - by: ""
+    songs:
+      - { title: 酒神颂 }
+
+独奏:
+  - { by: Lindsey Stirling, all: true }
+  - { by: Richard Clayderman, all: true }
+  - { by: Paco de Lucía, all: true }
+  - { by: Estas Tonne, all: true }
+
+歌:
+  - { by: 罗大佑, all: true }
+  - by: Queen
+    songs:
+      - { title: Bohemian Rhapsody, zh: 波西米亚狂想曲 }

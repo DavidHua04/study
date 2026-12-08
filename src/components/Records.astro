@@ -1,8 +1,10 @@
 ---
-// 唱片架：左边一台唱机，右边一箱唱片，按听的遍数从多到少排。数据在 src/data/musicals.yaml。
+// 唱片架：左边一台唱机，右边上层一箱音乐剧（按听的遍数排，数据在 src/data/musicals.yaml），
+// 下层一箱 7 寸单曲（按类分格，数据在 src/data/singles.yaml）。
 // 点一张唱片，它被放上唱机转起来，旁边的卡片写着听了几遍（中文版用“正”字记数）。
 import { parse } from 'yaml';
 import raw from '../data/musicals.yaml?raw';
+import singlesRaw from '../data/singles.yaml?raw';
 import { text, root, type Lang } from '../lib/text';
 const { lang } = Astro.props as { lang: Lang };
 const t = text[lang], s = t.records;
@@ -13,6 +15,8 @@ const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Mat
 // 封套配色：底色、图案色、字色
 const PALETTES = [['#1d2a3a', '#d8a440', '#efe3c4'], ['#7a1f1a', '#1a1410', '#f0dcb0'], ['#e6d6ac', '#8a1f1a', '#2a1a0c'], ['#24402e', '#e0b84a', '#efe3c4'],
   ['#2a2218', '#c8452a', '#ead8a8'], ['#d8a440', '#1d2a3a', '#1a1208'], ['#3a2a4a', '#e88a5a', '#f0e0c0'], ['#e9e2d0', '#2a4a6a', '#1a1a1a'], ['#5a2a1a', '#e8c070', '#f4e6c6']];
+// 标签上的字：底色亮就用深字，反之用浅字
+const contrast = (hex: string) => { const n = parseInt(hex.slice(1), 16), l = (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255; return l > .5 ? '#1a1208' : '#f4e8c8'; };
 const MOTIFS = ['sun', 'stripes', 'rings', 'diag', 'split', 'dots'];
 const main = (x: Show) => (lang === 'en' && x.original) || x.title;
 const sub = (x: Show) => (lang === 'en' ? (x.original && x.original !== x.title ? x.title : '') : x.original ?? '');
@@ -23,7 +27,30 @@ const records = list.map((x, i) => {
 const total = list.reduce((k, x) => k + x.plays, 0);
 const home = root(lang);
 const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
-const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?? '', by: r.x.by ?? '', year: r.x.year ?? '', kind: s[r.x.kind ?? 'stage'], plays: r.x.plays, label: r.label, ink: r.ink }));
+const data: Record<string, unknown>[] = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?? '', by: r.x.by ?? '', year: r.x.year ?? '', kind: s[r.x.kind ?? 'stage'], plays: r.x.plays, label: r.label, ink: contrast(r.label) }));
+
+// 下层：7 寸单曲，一格一类，格里按音乐人分组；同一位音乐人的纸套同一个颜色。“全部作品”是一整盒。
+type Song = { title: string; zh?: string; from?: string; from_en?: string };
+type Artist = { by?: string; all?: boolean; songs?: Song[] };
+const PAPER = ['#c8a878', '#d8c8a0', '#a8b8a0', '#c8a098', '#a8b0c0', '#d0b888', '#b8a8c0', '#e0d0b0'];
+const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map(([name, artists]) => { const crate = lang === 'en' ? s.crates[name] ?? name : name; return {
+  name, label: crate,
+  groups: artists.map(a => {
+    const by = a.by || s.unknown, paper = PAPER[Math.floor(hash(by + 'p') * PAPER.length)];
+    const pick = (seed: string) => PALETTES[Math.floor(hash(seed) * PALETTES.length)];
+    if (a.all) {
+      const [bg, , ink] = pick(by + 'box');
+      const label = pick(by + 'l')[1];
+      data.push({ single: true, all: true, title: by, by, crate, label, ink: contrast(label) });
+      return { by, all: true, i: data.length - 1, bg, ink };
+    }
+    return { by, all: false, songs: (a.songs ?? []).map(x => {
+      const show = (lang === 'zh' && x.zh) || x.title, label = pick(x.title + 'l')[1];
+      data.push({ single: true, title: show, sub: show === x.title ? x.zh ?? '' : x.title, by: a.by ?? '', from: (lang === 'en' ? x.from_en : x.from) ?? '', crate, label, ink: contrast(label) });
+      return { i: data.length - 1, show, paper, label };
+    }) };
+  }),
+}; });
 ---
 <!doctype html>
 <html lang={lang}>
@@ -100,7 +127,31 @@ const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?
   .sleeve:hover, .sleeve:focus-visible { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 14px 22px #000c; outline: none; }
   .sleeve:focus-visible { box-shadow: 0 0 0 3px #f0c878, 0 14px 22px #000c; }
   .sleeve.playing { transform: translateY(-6px); filter: brightness(.6) saturate(.6); }
+  /* 下层：7 寸单曲。纸套中间挖一个圆洞，露出唱片标签；每位音乐人前面插一张分隔卡 */
+  .room > .crate { grid-column: 2; }
+  .deck { grid-row: 1 / span 2; }
+  .singles h2 { margin-bottom: 8px; }
+  .bin { margin-top: 14px; }
+  .bin h3 { display: inline-block; margin: 0 0 10px; padding: 4px 14px 3px; background: #e6d6ac; color: #3a2414; font: 700 14px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .1em; border-radius: 6px 6px 0 0; box-shadow: 0 2px 4px #0008; }
+  .sevens { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 14px; padding: 12px 10px 14px; background: #0003; box-shadow: inset 0 4px 12px #0008; }
+  .artist { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+  .tab { align-self: stretch; display: flex; align-items: center; max-height: 118px; padding: 6px 4px; background: #ece1c4; color: #5a2a1a; font: 700 12px/1.2 Georgia, 'Noto Serif SC', serif; writing-mode: vertical-rl; border-radius: 4px 0 0 4px; box-shadow: 0 2px 4px #0008; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seven, .boxset { position: relative; padding: 0; border: 0; cursor: pointer; font: inherit; transition: transform .25s ease, box-shadow .25s; }
+  .seven { width: 112px; aspect-ratio: 1; color: #2a1a0c; box-shadow: 0 4px 10px #000a;
+    background: radial-gradient(circle at 50% 40%, #111 0 4%, var(--l) 4.5% 19%, #161616 19.5% 22%, #0000 22.5%), linear-gradient(135deg, #ffffff22, #0000 40%, #0002), var(--p); }
+  .seven .name { position: absolute; left: 8px; right: 8px; bottom: 8px; font: 700 12.5px/1.2 Georgia, 'Noto Serif SC', serif; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .boxset { width: 150px; height: 112px; color: var(--k); background: repeating-linear-gradient(0deg, #ffffff08 0 2px, #00000012 2px 4px), linear-gradient(90deg, #ffffff14, #0000 30%, #0005), var(--b); box-shadow: 0 6px 12px #000b, inset 0 0 0 1px #0005; border-radius: 3px; }
+  .boxset .who { position: absolute; left: 10px; right: 10px; top: 16px; font: 700 16px/1.25 Georgia, 'Noto Serif SC', serif; text-align: left; }
+  .boxset .stamp { position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; border: 2px solid #b8302a; color: #b8302a; background: #f0e4c4; font: 700 12px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .1em; transform: rotate(-6deg); }
+  .seven:hover, .seven:focus-visible, .boxset:hover, .boxset:focus-visible { transform: translateY(-5px) rotate(-1deg); box-shadow: 0 12px 18px #000c; outline: none; }
+  .seven:focus-visible, .boxset:focus-visible { box-shadow: 0 0 0 3px #f0c878, 0 12px 18px #000c; }
+  .seven.playing, .boxset.playing { transform: translateY(-5px); filter: brightness(.6) saturate(.6); }
+  /* 唱机上放的是 7 寸：小一圈，中间大孔 */
+  .deck.small .disc { inset: 21%; background: radial-gradient(circle, #2a2a2a 0 12%, #d8b062 12.5% 14%, var(--l) 14.5% 44%, #0000 44.5%), repeating-radial-gradient(circle, #111 0 1px, #1c1c1c 1px 3px), #111; }
+  .deck.small .disc .lab { inset: 10% 16% 60%; font-size: 9px; padding: 0; align-items: flex-end; }
   @media (max-width: 860px) {
+    .room > .crate { grid-column: 1; } .deck { grid-row: auto; }
+    .seven { width: 96px; } .boxset { width: 130px; height: 96px; }
     .room { grid-template-columns: 1fr; padding: 0 10px; gap: 22px; }
     .deck { position: static; max-width: 420px; width: 100%; margin: 0 auto; }
     .top { padding: 10px 12px; gap: 10px; } .top p { display: none; } .top h1 { font-size: 17px; padding: 4px 12px; }
@@ -108,7 +159,7 @@ const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?
     .sleeves { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px 12px; }
     .sleeve .name { font-size: 18px; }
   }
-  @media (prefers-reduced-motion: reduce) { .deck.on.spin .disc { animation: none; } .disc, .arm i, .sleeve { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .deck.on.spin .disc { animation: none; } .disc, .arm i, .sleeve, .seven, .boxset { transition: none; } }
 </style>
 </head>
 <body>
@@ -122,12 +173,12 @@ const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?
     <div class="player">
       <div class="platter"><div class="disc" id="disc"><span class="lab" id="lab"></span></div></div>
       <div class="arm"><i></i></div>
-      <span class="knob">33⅓</span>
+      <span class="knob" id="knob">33⅓</span>
     </div>
     <div class="card" id="card" aria-live="polite"><p class="empty">{s.empty}</p></div>
   </section>
-  <section class="crate">
-    <h2><span>{s.title}</span><small>{fill(s.total, total)}</small></h2>
+  <section class="crate lps">
+    <h2><span>{s.lp}</span><small>{fill(s.total, total)}</small></h2>
     <div class="sleeves">
       {records.map(r => (
         <button class="sleeve" type="button" data-i={r.i} data-m={r.motif} style={`--b:${r.bg};--f:${r.fg};--k:${r.ink}`} aria-label={`${main(r.x)} · ${fill(s.plays, r.x.plays)}`}>
@@ -137,6 +188,26 @@ const data = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?
         </button>
       ))}
     </div>
+  </section>
+  <section class="crate singles">
+    <h2><span>{s.singles}</span></h2>
+    {crates.map(c => (
+      <div class="bin">
+        <h3>{c.label}</h3>
+        <div class="sevens">
+          {c.groups.map(g => g.all ? (
+            <button class="boxset" type="button" data-i={g.i} style={`--b:${g.bg};--k:${g.ink}`} aria-label={`${g.by} · ${s.all}`}><span class="who">{g.by}</span><span class="stamp">{s.all}</span></button>
+          ) : (
+            <div class="artist">
+              <span class="tab">{g.by}</span>
+              {g.songs!.map(x => (
+                <button class="seven" type="button" data-i={x.i} style={`--p:${x.paper};--l:${x.label}`} aria-label={`${x.show} · ${g.by}`}><span class="name">{x.show}</span></button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
   </section>
 </main>
 <script is:inline type="application/json" id="data" set:html={JSON.stringify({ s, lang, list: data })}></script>
