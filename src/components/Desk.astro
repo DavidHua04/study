@@ -18,6 +18,7 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   instruments: { p: [230, 524, 0] },
   shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
   records: { p: [1300, 390, 150], k: .45, go: root(lang) + 'records/' },
+  lantern: { p: [1300, 53, 135], k: .45, go: root(lang) + 'lantern/' },
   // 暗格只在中文版：书架上一本凸出来的书
   ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62, go: root('zh') + 'drawer/' } } : {}),
 };
@@ -204,8 +205,22 @@ function records(x0: number, x1: number, top: number, base: number) {
 const shelf = [
   `<rect x="0" y="-120" width="760" height="1240" fill="url(#wallpaper)"/><rect x="0" y="-120" width="760" height="70" fill="#22140a"/>`,
   `<rect x="10" y="-60" width="700" height="1060" fill="#140b06" stroke="${INK}" stroke-width="2"/>`,
-  spot('shelf', [16, -50, 690, 1040], boards.slice(0, -1).map((y, i) => shelfRow(i === 2 ? 300 : 24, 690, y + 14, boards[i + 1], i)).join('')),
+  spot('shelf', [16, -50, 690, 1040], boards.slice(0, -1).map((y, i) => shelfRow(i === 2 ? 300 : i === 0 ? 256 : 24, 690, y + 14, boards[i + 1], i)).join('')),
   spot('records', [20, 304, 276, 166], records(26, 290, boards[2] + 14, boards[3])),
+  // 最上层左边：一台幻灯机，旁边一盒玻璃幻灯片（电影、动画、剧集）。下面几层在书桌高度以下，镜头会被书桌挡住
+  spot('lantern', [26, -24, 226, 152], [`<g transform="translate(0 -504)">`,
+  `<rect x="44" y="600" width="200" height="36" fill="#000" opacity=".5" filter="url(#soft)"/>`,
+  // 机身、烟囱、镜筒
+  `<rect x="46" y="548" width="84" height="80" rx="3" fill="#1e1a18" stroke="${INK}" stroke-width="1.2"/><rect x="50" y="552" width="76" height="72" fill="none" stroke="url(#brassH)" stroke-width="1.4" opacity=".8"/>`,
+  `<circle cx="88" cy="588" r="13" fill="#3a1a0c" stroke="url(#brassH)" stroke-width="2"/><circle cx="88" cy="588" r="8" fill="#e8a040" opacity=".55"/><circle cx="88" cy="588" r="18" fill="#ffb860" opacity=".12" filter="url(#soft)"/>`,
+  `<rect x="74" y="512" width="26" height="38" fill="#1e1a18" stroke="${INK}"/><path d="M68 512 L106 512 L100 500 L74 500 Z" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/>${[518, 526, 534].map(y => `<line x1="77" y1="${y}" x2="97" y2="${y}" stroke="#000" stroke-width="2"/>`).join('')}`,
+  `<rect x="130" y="572" width="14" height="32" fill="#2a2420" stroke="${INK}"/><rect x="144" y="576" width="34" height="24" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/><rect x="178" y="572" width="8" height="32" rx="2" fill="url(#brassH)" stroke="${INK}" stroke-width=".8"/><ellipse cx="186" cy="588" rx="2.5" ry="14" fill="#c8d8d0" opacity=".6"/>`,
+  `<rect x="52" y="628" width="10" height="4" fill="url(#brassH)"/><rect x="114" y="628" width="10" height="4" fill="url(#brassH)"/>`,
+  // 一盒幻灯片：木盒，几片玻璃露出头，最前面一片贴着纸签
+  `<rect x="196" y="596" width="54" height="36" fill="#5a3418" stroke="${INK}" stroke-width="1.2"/><rect x="196" y="596" width="54" height="5" fill="#6a4422" stroke="${INK}" stroke-width=".6"/>`,
+  ...[0, 1, 2, 3, 4, 5].map(i => `<rect x="${200 + i * 8}" y="${572 + (i % 3) * 3}" width="6" height="26" fill="#14120f" stroke="#8a8478" stroke-width=".5"/>`),
+  `<rect x="198" y="608" width="50" height="10" fill="#e6d8b0" stroke="#7a6440" stroke-width=".5"/><path d="M203 613 L242 613" stroke="#3a2a1a" stroke-width="1" stroke-dasharray="3 2"/></g>`,
+  ].join('')),
   // 凸出来的那本：比两边的书往外多出一截，侧面露出来，书脊上写着“勿动”
   lang === 'zh' ? spot('secret', [122, 140, 62, 162], `<rect x="146" y="150" width="34" height="146" fill="#000" opacity=".6" filter="url(#soft)"/>`
     + `<path d="M130 152 L140 146 L140 292 L130 296 Z" fill="#c9b48a" stroke="${INK}"/>`

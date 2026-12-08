@@ -6,7 +6,8 @@ export const text = {
     building: '还在布置。', noScript: '这间书房需要 JavaScript 才能走动。',
     spots: {
       map: ['世界地图', '食案卷宗：搬到哪里，就吃遍哪里的餐厅。'],
-      shelf: ['书架', '喜欢、看过不止一遍的书、电影、剧集和动漫。'],
+      shelf: ['书架', '喜欢、看过不止一遍的书。'],
+      lantern: ['一台幻灯机', '电影、动画和剧集。'],
       records: ['一排唱片', '音乐剧和歌舞片，还有随机播放的单曲。'],
       notebook: ['笔记本', '写作。'],
       certs: ['墙上的证书', '学过的网课。'],
@@ -31,13 +32,18 @@ export const text = {
       lp: '音乐剧', singles: '单曲', artist: '音乐人', from: '出自', all: '全部作品', allNote: '整箱都喜欢，挑不出哪一首。', unknown: '作者不详',
       crates: {} as Record<string, string>,
     },
+    lantern: {
+      title: '幻灯机', desc: '电影、动画和剧集，一盒一类。', back: '回到书房', close: '取下来', hint: '挑一片放进幻灯机。',
+      empty: '幻灯机还没点亮。', count: '{} 片', set: '同一套还有：', boxes: {} as Record<string, string>,
+    },
   },
   en: {
     site: 'The Study', desc: 'Everything I love doing, kept in one room.', back: 'Back to the study', enter: 'Step inside',
     building: 'Still being set up.', noScript: 'This study needs JavaScript to walk around.',
     spots: {
       map: ['World map', 'The Food Files: wherever I move, I eat my way through the restaurants.'],
-      shelf: ['Bookshelf', 'Books, films, series and anime I love and keep coming back to.'],
+      shelf: ['Bookshelf', 'Books I love and keep coming back to.'],
+      lantern: ['Magic lantern', 'Films, animation and series.'],
       records: ['Records', 'Musicals, movie musicals and the singles on shuffle.'],
       notebook: ['Notebook', 'Writing.'],
       certs: ['Certificates', 'Online courses.'],
@@ -56,6 +62,11 @@ export const text = {
       empty: 'Nothing on the turntable.', plays: 'Played {} times', total: '{} plays in all', by: 'Music by', aka: 'Also called', film: 'Film', album: 'Concept album', stage: 'Stage',
       lp: 'Musicals', singles: 'Singles', artist: 'By', from: 'From', all: 'Everything', allNote: 'The whole box. No favourites.', unknown: 'Unknown',
       crates: { 电影: 'Film', 动画与游戏: 'Animation and games', 古典与交响: 'Classical and orchestral', 独奏: 'Soloists', 歌: 'Songs' } as Record<string, string>,
+    },
+    lantern: {
+      title: 'Magic Lantern', desc: 'Films, animation and series, a box for each.', back: 'Back to the study', close: 'Take it out', hint: 'Slide one into the lantern.',
+      empty: 'The lantern is dark.', count: '{} slides', set: 'In the same set:',
+      boxes: { 动画电影: 'Animated films', 动画剧集: 'Animated series', 电影: 'Films', 剧集: 'Series' } as Record<string, string>,
     },
   },
 } as const;

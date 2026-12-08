@@ -1,0 +1,163 @@
+---
+// 幻灯机：上面一块幕布，左边一台幻灯机；下面一盒盒玻璃幻灯片，一盒一类。数据在 src/data/films.yaml。
+// 点一片，它被推进幻灯机，灯亮起来，幕布上映出片名；旁边的纸签写着年份和同一套的其他几部。
+import { parse } from 'yaml';
+import raw from '../data/films.yaml?raw';
+import { text, root, type Lang } from '../lib/text';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang], s = t.lantern;
+type Item = { title: string; en?: string; year?: number };
+type Film = Item & { with?: Item[] };
+
+const hash = (str: string) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967296; };
+// 玻璃上的颜色：老幻灯片手工上色，偏暖偏淡
+const TINTS = ['#e8b860', '#d8826a', '#7aa8a0', '#8aa0c8', '#a8b878', '#b890b8', '#e0a080', '#90b8c8'];
+const MOTIFS = ['moon', 'sun', 'stars', 'hills', 'waves'];
+const name = (x: Item) => (lang === 'en' && x.en) || x.title;
+const other = (x: Item) => (lang === 'en' ? (x.en && x.en !== x.title ? x.title : '') : x.en && x.en !== x.title ? x.en : '');
+const list: Record<string, unknown>[] = [];
+const boxes = Object.entries(parse(raw) as Record<string, Film[]>).map(([box, films]) => {
+  const label = lang === 'en' ? s.boxes[box] ?? box : box;
+  return {
+    label, count: films.reduce((k, f) => k + 1 + (f.with?.length ?? 0), 0),
+    slides: films.map(f => {
+      const tint = TINTS[Math.floor(hash(f.title) * TINTS.length)], motif = MOTIFS[Math.floor(hash(f.title + 'm') * MOTIFS.length)];
+      list.push({ title: name(f), sub: other(f), year: f.year ?? '', box: label, set: (f.with ?? []).map(name), tint, motif });
+      return { i: list.length - 1, title: name(f), year: f.year, tint, motif, more: f.with?.length ?? 0 };
+    }),
+  };
+});
+const home = root(lang);
+const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={s.desc}>
+<title>{s.title} · {t.site}</title>
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href={new URL(root('en') + 'lantern/', Astro.site).href}>
+<link rel="alternate" hreflang="zh" href={new URL(root('zh') + 'lantern/', Astro.site).href}>
+<style is:global>
+  html { background: #120c08; }
+  body { margin: 0; min-height: 100vh; color: #2a2118; font-family: 'Courier Prime', monospace;
+    background: radial-gradient(ellipse at 50% 10%, #3a2a1a66, transparent 60%), repeating-linear-gradient(90deg, #2c2016 0 22px, #33251a 22px 54px, #1e160e 54px 56px); }
+  html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
+  .top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: linear-gradient(#120c08f2, #120c08cc 70%, #120c0800); }
+  .top a.home { color: #e8d6b0; text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .top a.home:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top h1 { margin: 0; padding: 6px 18px; font: 700 20px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .12em; color: #2a1a0c; background: linear-gradient(135deg, #8a6428, #d8b062 45%, #a07832 60%, #6a4a18); box-shadow: 0 2px 6px #0008, inset 0 0 0 1px #f0d08066; }
+  .top p { margin: 0 0 0 auto; color: #c8b490; font-size: 14px; opacity: .8; }
+  main { max-width: 1180px; margin: 0 auto 60px; padding: 0 28px; }
+
+  /* 放映：左边幻灯机，右边幕布，中间一道光 */
+  .theatre { position: relative; display: grid; grid-template-columns: 170px 1fr; align-items: start; gap: 70px; min-height: 300px; padding: 10px 0 18px; }
+  .lantern { position: relative; z-index: 2; width: 170px; margin-top: 30px; }
+  .lantern svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px #000c); }
+  .lantern .glow { opacity: .15; transition: opacity .4s; }
+  .theatre.on .lantern .glow { opacity: 1; }
+  .beam { position: absolute; z-index: 1; left: 162px; top: 10px; right: 0; bottom: 18px; pointer-events: none; opacity: 0; transition: opacity .5s; mix-blend-mode: screen;
+    background: linear-gradient(90deg, #ffe0a055, #ffe0a01c 40%, #ffe0a00c); clip-path: polygon(0 116px, 100% 0, 100% 100%, 0 130px); }
+  .theatre.on .beam { opacity: 1; }
+  .screen { position: relative; aspect-ratio: 16 / 8.4; max-height: 46vh; margin-left: auto; width: 100%; box-sizing: border-box; padding: 3.2%; background: #2a1a0e; border-radius: 3px; box-shadow: 0 16px 40px #000c, inset 0 0 0 2px #120904; }
+  .sheet { position: relative; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #d8cfbc, #b8ae98 80%), #c8bea8; box-shadow: inset 0 0 40px #0006; }
+  .sheet::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #0000 0 40px, #0000000a 40px 42px), repeating-linear-gradient(0deg, #ffffff08 0 2px, #0000 2px 4px); }
+  .sheet .idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #7a6e5a; font-size: 18px; letter-spacing: .1em; transition: opacity .3s; }
+  .theatre:not(.on) .sheet { filter: brightness(.45); }
+  .theatre.on .sheet .idle { opacity: 0; }
+  .pic { position: absolute; top: 5%; bottom: 5%; left: 50%; aspect-ratio: 1; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 50%; opacity: 0; transform: scale(.96); transition: opacity .5s, transform .5s;
+    background: var(--art), radial-gradient(circle closest-side, color-mix(in srgb, var(--g) 90%, #fff) 0 55%, var(--g) 86%, color-mix(in srgb, var(--g) 55%, #000) 98%, #0000 100%); }
+  .theatre.on .pic { opacity: 1; transform: none; animation: flicker 3.2s steps(1) infinite; }
+  @keyframes flicker { 0%, 100% { filter: brightness(1); } 31% { filter: brightness(1.06); } 32% { filter: brightness(.97); } 64% { filter: brightness(1.03); } 88% { filter: brightness(.98); } }
+  .pic h2 { margin: 0 10%; font: 700 clamp(18px, 2.6vw, 32px)/1.25 'Noto Serif SC', Georgia, serif; color: #2a1608; text-shadow: 0 0 8px #fff8; }
+  .pic p { margin: 6px 0 0; font-size: clamp(13px, 1.4vw, 17px); color: #3a2410; font-style: italic; }
+  .pic .yr { font-style: normal; letter-spacing: .2em; }
+  /* 幕布底下的纸签 */
+  .tag { position: absolute; left: 0; bottom: 18px; z-index: 3; width: 214px; box-sizing: border-box; padding: 14px 18px 12px; background: #ece1c4; box-shadow: 2px 8px 22px #000b; transform: rotate(1.2deg); }
+  .tag[hidden] { display: none; }
+  .tag p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; }
+  .tag ul { margin: 0 0 6px; padding-left: 1.3em; font-size: 15px; line-height: 1.5; }
+  .tag button { margin-top: 4px; padding: 6px 12px; min-height: 36px; border: 2px solid #4a2c16; background: none; color: #2a2118; font: inherit; font-size: 14px; cursor: pointer; }
+  .tag button:hover { background: #4a2c1622; }
+
+  /* 一盒盒幻灯片 */
+  .box { margin-top: 26px; padding: 18px 18px 20px; background: linear-gradient(#0000, #0003), repeating-linear-gradient(0deg, #5a3418 0 30px, #4a2a12 30px 32px); border: 10px solid #3a2010; box-shadow: inset 0 8px 20px #000a, 0 16px 40px #000a; }
+  .box h2 { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 16px; }
+  .box h2 span { padding: 3px 14px; font: 700 15px/1.5 'Noto Serif SC', Georgia, serif; letter-spacing: .14em; color: #2a1a0c; background: linear-gradient(135deg, #7a5420, #c8a050 45%, #9a7030 60%, #5a3c10); box-shadow: 0 1px 3px #000a; }
+  .box h2 small { color: #d8c49a; font-size: 13px; }
+  .slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 14px; }
+  /* 一片：玻璃边，黑纸遮罩挖一个圆窗，上下贴纸签 */
+  .slide { position: relative; aspect-ratio: 1.2; padding: 0; border: 3px solid #b8c4bc; border-radius: 2px; cursor: pointer; font: inherit; color: #2a1a0c;
+    background: radial-gradient(circle at 50% 50%, #0000 0 29%, #111 29.6%), var(--art), radial-gradient(circle, color-mix(in srgb, var(--g) 85%, #fff) 0 14%, var(--g) 30%), #111;
+    box-shadow: 0 5px 10px #000b, inset 0 0 0 1px #0008; transition: transform .25s ease, box-shadow .25s; }
+  .slide::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, #ffffff30, #0000 30%, #0000 70%, #ffffff14); pointer-events: none; }
+  .slide.more { box-shadow: 4px 4px 0 -1px #b8c4bc, 4px 4px 0 0 #0008, 8px 8px 0 -1px #a8b4ac, 0 5px 10px #000b; }
+  .slide .label { position: absolute; left: 8%; right: 8%; top: 6%; padding: 2px 4px; background: #ece1c4; font: 700 12.5px/1.25 'Noto Serif SC', Georgia, serif; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: 0 1px 1px #0006; }
+  .slide .yr { position: absolute; right: 8%; bottom: 6%; padding: 0 4px; background: #ece1c4; font-size: 11px; letter-spacing: .08em; }
+  .slide .n { position: absolute; left: 8%; bottom: 6%; padding: 0 5px; background: #8a1f1a; color: #f0e4c4; font-size: 11px; border-radius: 2px; }
+  .slide:hover, .slide:focus-visible { transform: translateY(-5px); box-shadow: 0 12px 18px #000c; outline: none; }
+  .slide:focus-visible { border-color: #f0c878; }
+  .slide.in { transform: translateY(-5px); filter: brightness(.55); }
+  /* 玻璃上手绘的图案，幕布上映出来是同一张 */
+  [data-m=moon] { --art: radial-gradient(circle at 57% 41%, var(--g) 0 8%, #0000 8.5%), radial-gradient(circle at 53% 44%, #fff6d8 0 9%, #0000 9.5%); }
+  [data-m=sun] { --art: radial-gradient(circle at 50% 60%, #fff0c0 0 8%, #0000 8.5%), linear-gradient(#0000 60%, #3a2a1a66 60%); }
+  [data-m=stars] { --art: radial-gradient(circle at 40% 40%, #fff8 0 1.2%, #0000 1.6%), radial-gradient(circle at 60% 36%, #fff8 0 1%, #0000 1.4%), radial-gradient(circle at 55% 58%, #fff8 0 1.4%, #0000 1.8%), radial-gradient(circle at 44% 62%, #fff8 0 .9%, #0000 1.3%); }
+  [data-m=hills] { --art: radial-gradient(ellipse 30% 14% at 38% 66%, #3a2a1a55 0 99%, #0000), radial-gradient(ellipse 34% 16% at 64% 70%, #2a1a1055 0 99%, #0000); }
+  [data-m=waves] { --art: repeating-linear-gradient(170deg, #0000 0 6%, #ffffff30 6% 7%); }
+  @media (max-width: 760px) {
+    main { padding: 0 10px; }
+    .top { padding: 10px 12px; gap: 10px; } .top p { display: none; } .top h1 { font-size: 17px; padding: 4px 12px; }
+    .theatre { grid-template-columns: 1fr; position: static; min-height: 0; } .lantern, .beam { display: none; }
+    .tag { position: static; width: auto; margin: 10px 4px 0; }
+    .slides { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 10px; }
+    .box { padding: 14px 8px 16px; border-width: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .theatre.on .pic { animation: none; } .pic, .beam, .slide { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href={home + '#lantern'}>← {s.back}</a>
+  <h1>{s.title}</h1>
+  <p>{s.hint}</p>
+</header>
+<main>
+  <section class="theatre" id="theatre">
+    <div class="lantern" aria-hidden="true">
+      <svg viewBox="0 0 170 150">
+        <defs><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3c16"/><stop offset=".4" stop-color="#d8b062"/><stop offset=".6" stop-color="#a07832"/><stop offset="1" stop-color="#4a3010"/></linearGradient></defs>
+        <rect x="10" y="52" width="86" height="80" rx="4" fill="#1e1a18" stroke="#000"/><rect x="15" y="57" width="76" height="70" fill="none" stroke="url(#br)" stroke-width="1.5"/>
+        <circle cx="53" cy="92" r="15" fill="#3a1a0c" stroke="url(#br)" stroke-width="2.5"/><circle class="glow" cx="53" cy="92" r="10" fill="#ffc060"/>
+        <rect x="38" y="14" width="30" height="40" fill="#1e1a18" stroke="#000"/><path d="M32 14 L74 14 L67 2 L39 2 Z" fill="url(#br)"/>
+        <rect x="96" y="76" width="14" height="32" fill="#2a2420" stroke="#000"/><rect x="110" y="80" width="40" height="24" fill="url(#br)"/><rect x="150" y="75" width="10" height="34" rx="2" fill="url(#br)"/>
+        <ellipse class="glow" cx="160" cy="92" rx="4" ry="15" fill="#fff0c0"/>
+        <rect x="14" y="132" width="12" height="6" fill="url(#br)"/><rect x="80" y="132" width="12" height="6" fill="url(#br)"/>
+      </svg>
+    </div>
+    <div class="beam"></div>
+    <div class="screen">
+      <div class="sheet"><div class="idle">{s.empty}</div><div class="pic" id="pic"><h2 id="pt"></h2><p id="ps"></p><p class="yr" id="py"></p></div></div>
+    </div>
+    <aside class="tag" id="tag" hidden aria-live="polite"></aside>
+  </section>
+  {boxes.map(b => (
+    <section class="box">
+      <h2><span>{b.label}</span><small>{fill(s.count, b.count)}</small></h2>
+      <div class="slides">
+        {b.slides.map(x => (
+          <button class={x.more ? 'slide more' : 'slide'} type="button" data-i={x.i} data-m={x.motif} style={`--g:${x.tint}`} aria-label={x.title}>
+            <span class="label">{x.title}</span>
+            {x.more > 0 && <span class="n">+{x.more}</span>}
+            {x.year && <span class="yr">{x.year}</span>}
+          </button>
+        ))}
+      </div>
+    </section>
+  ))}
+</main>
+<script is:inline type="application/json" id="data" set:html={JSON.stringify({ s, list })}></script>
+<script>import '../client/lantern.js';</script>
+</body>
+</html>

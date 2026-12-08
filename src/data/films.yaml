@@ -1,0 +1,85 @@
+# 幻灯机：电影、动画和剧集，一盒一类。类名随便改（英文版的类名在 src/lib/text.ts 的 lantern.boxes）。
+# title 中文名；en 英文名；year 年份（不确定就不填）
+# with  同一套里的其他几部（原来清单里用斜杠或顿号连在一起的）
+
+动画电影:
+  - { title: 圣诞夜惊魂, en: The Nightmare Before Christmas, year: 1993 }
+  - { title: 守护者联盟, en: Rise of the Guardians, year: 2012 }
+  - title: 疯狂动物城
+    en: Zootopia
+    year: 2016
+    with: [{ title: 疯狂动物城大小事, en: Zootopia+ }]
+  - title: 冰雪奇缘
+    en: Frozen
+    year: 2013
+    with: [{ title: 雪宝带你看电影, en: Olaf Presents }]
+  - { title: 超级大坏蛋, en: Megamind, year: 2010 }
+  - { title: 机器人总动员, en: WALL-E, year: 2008 }
+  - title: 怪兽电力公司
+    en: Monsters, Inc.
+    year: 2001
+    with: [{ title: 怪兽大学, en: Monsters University }]
+  - { title: 恐龙当家, en: The Good Dinosaur, year: 2015 }
+  - title: 神偷奶爸
+    en: Despicable Me
+    year: 2010
+    with: [{ title: 小黄人大眼萌, en: Minions }]
+  - { title: 超能陆战队, en: Big Hero 6, year: 2014 }
+  - { title: 寻梦环游记, en: Coco, year: 2017 }
+  - { title: 魔法满屋, en: Encanto, year: 2021 }
+  - { title: 心灵奇旅, en: Soul, year: 2020 }
+  - { title: 欢乐好声音, en: Sing, year: 2016 }
+  - { title: 疯狂原始人, en: The Croods, year: 2013 }
+  - { title: 哪吒之魔童降世, en: Ne Zha, year: 2019 }
+  - { title: 变身特工, en: Spies in Disguise, year: 2019 }
+  - { title: 天降美食, en: Cloudy with a Chance of Meatballs, year: 2009 }
+  - { title: 冰川时代, en: Ice Age, year: 2002 }
+  - { title: 爱宠大机密, en: The Secret Life of Pets, year: 2016 }
+  - { title: 超人总动员, en: The Incredibles, year: 2004 }
+  - { title: 蜘蛛侠：平行宇宙, en: "Spider-Man: Into the Spider-Verse", year: 2018 }
+  - { title: 无敌破坏王, en: Wreck-It Ralph, year: 2012 }
+  - { title: 僵尸新娘, en: Corpse Bride, year: 2005 }
+  - { title: 极速蜗牛, en: Turbo, year: 2013 }
+  - { title: 科学怪狗, en: Frankenweenie, year: 2012 }
+
+动画剧集:
+  - { title: 阴谋职场, en: Inside Job, year: 2021 }
+  - { title: 瑞克和莫蒂, en: Rick and Morty, year: 2013 }
+  - { title: 极恶老大, en: Villainous, year: 2017 }
+  - { title: 地狱客栈, en: Hazbin Hotel, year: 2024 }
+  - { title: 我是格鲁特, en: I Am Groot, year: 2022 }
+  - { title: 猫和老鼠, en: Tom and Jerry, year: 1940 }
+  - { title: 死亡笔记, en: Death Note, year: 2006 }
+  - { title: JoJo的奇妙冒险, en: "JoJo's Bizarre Adventure", year: 2012 }
+  - title: Fate
+    en: Fate
+    with: [{ title: 卫宫家今天的饭, en: Today's Menu for the Emiya Family }, { title: 幻想嘉年华, en: Carnival Phantasm }]
+  - { title: 间谍过家家, en: Spy × Family, year: 2022 }
+  - { title: 迷宫饭, en: Delicious in Dungeon, year: 2024 }
+
+电影:
+  - { title: 佩小姐的奇幻城堡, en: "Miss Peregrine's Home for Peculiar Children", year: 2016 }
+  - { title: 查理和巧克力工厂, en: Charlie and the Chocolate Factory, year: 2005 }
+  - { title: 死侍, en: Deadpool, year: 2016 }
+  - { title: 华尔街之狼, en: The Wolf of Wall Street, year: 2013 }
+  - { title: 铁甲钢拳, en: Real Steel, year: 2011 }
+  # 蜘蛛侠、蝙蝠侠没写是哪一版，先不填年份
+  - { title: 蜘蛛侠, en: Spider-Man }
+  - { title: 美国队长, en: Captain America, year: 2011 }
+  - { title: 钢铁侠, en: Iron Man, year: 2008 }
+  - { title: 复仇者联盟, en: The Avengers, year: 2012 }
+  - { title: 蝙蝠侠, en: Batman }
+  - { title: 让子弹飞, en: Let the Bullets Fly, year: 2010 }
+  - { title: 黑衣人, en: Men in Black, year: 1997 }
+  - { title: 低俗小说, en: Pulp Fiction, year: 1994 }
+  - { title: 爱乐之城, en: La La Land, year: 2016 }
+  - { title: 楚门的世界, en: The Truman Show, year: 1998 }
+  - { title: 肖申克的救赎, en: The Shawshank Redemption, year: 1994 }
+
+剧集:
+  - { title: 怪奇物语, en: Stranger Things, year: 2016 }
+  - { title: 生活大爆炸, en: The Big Bang Theory, year: 2007 }
+  - { title: 小谢尔顿, en: Young Sheldon, year: 2017 }
+  # 汉尼拔、闪电侠按剧集放的；如果指的是电影，挪到上面去
+  - { title: 汉尼拔, en: Hannibal, year: 2013 }
+  - { title: 闪电侠, en: The Flash, year: 2014 }
