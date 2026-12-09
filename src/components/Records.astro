@@ -31,7 +31,7 @@ const data: Record<string, unknown>[] = records.map(r => ({ title: main(r.x), su
 
 // 下层：7 寸单曲，一格一类，格里按音乐人分组；同一位音乐人的纸套同一个颜色。
 // 歌多的音乐人装成一个套装盒，点开是一张曲目单，按专辑分栏，每一首都能放上唱机。
-type Song = { title: string; zh?: string; from?: string; from_en?: string; with?: string };
+type Song = { title: string; zh?: string; by?: string; from?: string; from_en?: string; with?: string };
 type Album = { title?: string; zh?: string; year?: number; songs: (Song | string)[] };
 type Artist = { by?: string; box?: string; box_en?: string; songs?: Song[]; albums?: Album[] };
 const PAPER = ['#c8a878', '#d8c8a0', '#a8b8a0', '#c8a098', '#a8b0c0', '#d0b888', '#b8a8c0', '#e0d0b0'];
@@ -42,7 +42,7 @@ const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map
     const pick = (seed: string) => PALETTES[Math.floor(hash(seed) * PALETTES.length)];
     const push = (x: Song, label: string, from: string) => {
       const show = (lang === 'zh' && x.zh) || x.title;
-      data.push({ single: true, title: show, sub: show === x.title ? x.zh ?? '' : x.title, by: a.by ?? '', with: x.with ?? '', from, crate, label, ink: contrast(label) });
+      data.push({ single: true, title: show, sub: show === x.title ? x.zh ?? '' : x.title, by: x.by ?? a.by ?? '', with: x.with ?? '', from, crate, label, ink: contrast(label) });
       return { i: data.length - 1, show };
     };
     if (a.albums) {

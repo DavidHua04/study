@@ -1,7 +1,7 @@
 # 唱片架下层：7 寸单曲。一格一类，类名随便改、随便加（英文版的类名在 src/lib/text.ts 的 records.crates）。
 # 每格里按音乐人分组：
 #   by     音乐人/作曲
-#   songs  一首首列：title 原名；zh 中文名（有才填）；from 出自哪里（中文）；from_en 英文版显示的出处；with 合作的人
+#   songs  一首首列：title 原名；zh 中文名（有才填）；by 这首另有作者时填；from 出自哪里（中文）；from_en 英文版显示的出处；with 合作的人
 #   albums 歌太多时改用这个：整位音乐人（或整部游戏）装成一个套装盒，页面上点开才看到里面的歌。
 #          box / box_en 盒子上写的名字（不填就写 by）；每张专辑 title 名字、zh 中文名、year 年份、songs 同上
 #          songs 里只有名字的可以直接写一行字符串
@@ -198,6 +198,64 @@
           - { title: Faded (Original), with: Alan Walker }
           - { title: Despacito, with: "Luis Fonsi, Daddy Yankee" }
           - { title: Alone, with: Alan Walker }
+  # 东方的同人曲，顺序故意打乱。by 是同人社团，只写了有把握的，没写的默认是原曲作者 ZUN；
+  # zh 只给有通行中文名、拿中文能搜到的几首，其余用日文原名。红魔乡的三首原曲也混在里面
+  - by: ZUN
+    box: 东方
+    box_en: Touhou Project
+    albums:
+      - songs:
+          - { title: 華鳥風月 (PV ver.) }
+          - { title: トランスダンスアナーキー }
+          - { title: ほおずきみたいに紅い魂, zh: 如鬼灯般的红色之魂 }
+          - { title: KilLove Fireproof! }
+          - { title: チルノのパーフェクトさんすう教室, zh: 琪露诺的完美算数教室, by: IOSYS }
+          - { title: 泡沫、哀のまほろば }
+          - { title: Stardust Dreams, with: Crest }
+          - { title: 孤独月 }
+          - { title: 砕月, with: ココ&さつき が てんこもり }
+          - { title: インターネットサバイバー }
+          - { title: 緋色月下、狂咲ノ絶 }
+          - { title: Flower of Life }
+          - { title: 零れ桜, with: senya }
+          - { title: 魔理沙は大変なものを盗んでいきました, zh: 魔理沙偷走了重要的东西, by: IOSYS }
+          - { title: 永夜のパレード }
+          - { title: 三妖精SAY YA!!! }
+          - { title: Necromantic }
+          - { title: 色は匂へど散りぬるを, by: 幽閉サテライト }
+          - { title: 弱虫ヴァンパイア }
+          - { title: 妖魔夜行 }
+          - { title: 果てなき風の軌跡さえ (Instrumental) }
+          - { title: Sweets Time Midnight }
+          - { title: 無間嫉妬劇場『666』 }
+          - { title: "Help me, ERINNNNNN!!", by: ビートまりお }
+          - { title: 心綺楼 }
+          - { title: カゲロウ }
+          - { title: 滲色血界、月狂ノ獄 }
+          - { title: ゆけむり魂温泉 II, by: 魂音泉 }
+          - { title: Who Killed U.N.Owen }
+          - { title: 酔恋花 -suirenka- }
+          - { title: 森羅万象スターターメドレー, by: 森羅万象 }
+          - { title: 零れずの願いゴト }
+          - { title: Bloody Devotion }
+          - { title: 物凄い狂っとるフランちゃんが物凄いうた, with: ななひら }
+          - { title: 壊れた人形のマーチ }
+          - { title: 蒼月の懺悔詩～Universal Nemesis }
+          - { title: 花月夜 }
+          - { title: タイニーリトル・アジアンタム }
+          - { title: Preserved Vampire }
+          - { title: 赤より紅い夢, zh: 比赤色更红的梦 }
+          - { title: 无意识安魂曲 }
+          - { title: Grip & Break down!!, by: SOUND HOLIC }
+          - { title: 絡繰りドール }
+          - { title: fairy stage }
+          - { title: 残響は鳴り止まず }
+          - { title: ロストワードクロニカル }
+          - { title: スカーレット警察のゲットーパトロール24時 (MV Version) }
+          - { title: 華やぐ夢幻の少女たち }
+          - { title: 月に叢雲華に風, zh: 闲云遮月 清风袭花, by: 幽閉サテライト }
+          - { title: 彷徨いの冥〜天〜 }
+          - { title: Bad Apple!!, by: Alstroemeria Records, with: nomico }
 
 古典与交响:
   - by: Antonio Vivaldi
