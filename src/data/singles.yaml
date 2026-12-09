@@ -222,6 +222,7 @@
           - { title: 永夜のパレード }
           - { title: 三妖精SAY YA!!! }
           - { title: Necromantic }
+          - { title: Thank you for dears. }
           - { title: 色は匂へど散りぬるを, by: 幽閉サテライト }
           - { title: 弱虫ヴァンパイア }
           - { title: 妖魔夜行 }
@@ -461,6 +462,61 @@
           - { title: Too Late, with: MisterWives }
           - { title: On the Road Again, with: Walk off the Earth }
           - { title: "Don't You Blink", with: Two Friends & Tyler Braden }
+  # 录音室专辑照英文维基；合集和现场专辑只收第一次出现的新曲子。
+  # Yanni Voices 和 Inspirato 几乎都是旧曲填词重录，只收了 Voices 里的新歌；2020 年的 In His Purest Form 查不到曲目
+  - by: Yanni
+    albums:
+      - title: Optimystique
+        year: 1984
+        songs: [The Sphynx, Butterfly Dance, Strings, Twilight, The Chase, Farewell, Turn of the Tide, The Magus]
+      - title: Keys to Imagination
+        year: 1986
+        songs: [The North Shore of Matsushima, Looking Glass, Nostalgia, Santorini, Port of Mystery, Keys to Imagination, Forgotten Yesterdays, Forbidden Dreams]
+      - title: Out of Silence
+        year: 1987
+        songs: [Sand Dance, After the Sunrise, Standing in Motion, The Mermaid, Within Attraction, Street Level, Secret Vows, Point of Origin, Acroyali, Paths on Water]
+      - title: Chameleon Days
+        year: 1988
+        songs: [Swept Away, Marching Season, Chasing Shadows, The Rain Must Fall, Days of Summer, Reflections of Passion, Walkabout, Everglade Run, A Word in Private]
+      - title: Niki Nana
+        year: 1989
+        songs: [Niki Nana (We're One), Dance with a Stranger, Running Time, Someday, Human Condition, First Touch, Nightbird, Quiet Man]
+      - title: Reflections of Passion
+        year: 1990
+        songs: [Almost a Whisper, True Nature, Flight of Fantasy]
+      - title: Dare to Dream
+        year: 1992
+        songs: [Once Upon a Time, A Love for Life, Nice to Meet You, So Long My Friend, You Only Live Once, To the One Who Knows, Face in the Photograph, Felitsa, Desire, Aria, A Night to Remember, In the Mirror]
+      - title: In My Time
+        year: 1993
+        songs: [In the Morning Light, One Man's Dream, Before I Go, Enchantment, The End of August, To Take... To Hold, Whispers in the Dark, Only a Memory, Until the Last Moment]
+      - title: Tribute
+        year: 1997
+        songs: [Deliverance, Adagio in C Minor, Renegade, Tribute, Prelude, Love Is All, Southern Exposure, Waltz in 7/8, Nightingale]
+      - title: If I Could Tell You
+        year: 2000
+        songs: [On Sacred Ground, The Flame Within, Midnight Hymn, November Sky, With an Orchid, Wishing Well, A Walk in the Rain, Highland, If I Could Tell You, In Your Eyes, Reason for Rainbows]
+      - title: Ethnicity
+        year: 2003
+        songs: [Rites of Passage, For All Seasons, The Promise, Rainmaker, Written on the Wind, Playing by Heart, At First Sight, Tribal Dream, Never Too Late, Playtime, Jivaeri]
+      - title: Yanni Live! The Concert Event
+        year: 2006
+        songs: [The Storm, World Dance]
+      - title: Yanni Voices
+        year: 2009
+        songs: [The Keeper, Our Days, Never Leave the Sun, "1001", Mas Allá, Orchid, Set Me Free, Kill Me with Your Love, Moments Without Time]
+      - title: Mexicanisimo
+        year: 2010
+        songs: [El Cascabel, Granada, La Bikina, El Son De La Negra, Cielito Lindo, Silverio Pérez, Guadalajara, Mi Ciudad, María Bonita, La Culebra, La Malagueña, México Lindo y Querido]
+      - title: Truth of Touch
+        year: 2011
+        songs: [Truth of Touch, Echo of a Dream, Seasons, Voyage, Flash of Color, Vertigo, Nine, "Can't Wait", Guilty Pleasure, "O Luce Che Brilla Nell'oscurità", "I'm So", Long Way Home, Yanni & Arturo, Mist of a Kiss, Secret]
+      - title: Live at El Morro
+        year: 2012
+        songs: [Ode to Humanity]
+      - title: Sensuous Chill
+        year: 2016
+        songs: [Thirst for Life, Rapture, Drive, What You Get, Desert Soul, Seeing You Around, A Little Too Late, Dance for Me, Retreat to Dream, Test of Time]
   - by: Richard Clayderman
     songs:
       - { title: Ballade pour Adeline, zh: 水边的阿狄丽娜 }
@@ -663,6 +719,199 @@
           - 长安三万里
           - 地球母亲
           - 所以
+  # 录音室专辑（含各版本多出来的歌）、B 面、电影歌和合集里的新歌，照英文维基
+  - by: Enya
+    albums:
+      - title: Enya (The Celts)
+        year: 1987
+        songs: [The Celts, Aldebaran, I Want Tomorrow, March of the Celts, Deireadh an Tuath, The Sun in the Stream, To Go Beyond (I), Fairytale, Epona, Triad, Portrait (Out of the Blue), Boadicea, Bard Dance, Dan y Dŵr, To Go Beyond (II), Eclipse]
+      - title: Watermark
+        year: 1988
+        songs: [Watermark, Cursum Perficio, On Your Shore, Storms in Africa, Exile, Miss Clare Remembers, Orinoco Flow, Evening Falls..., River, The Longships, Na Laetha Geal M'óige, Storms in Africa (Part II), Morning Glory]
+      - title: Shepherd Moons
+        year: 1991
+        songs: [Shepherd Moons, Caribbean Blue, How Can I Keep from Singing?, Ebudæ, Angeles, No Holly for Miss Quinn, Book of Days, Evacuee, Lothlórien, Marble Halls, Afer Ventus, Smaointe..., "'S Fágaim Mo Bhaile", As Baile]
+      - title: The Memory of Trees
+        year: 1995
+        songs: [The Memory of Trees, Anywhere Is, Pax Deorum, Athair Ar Neamh, From Where I Am, China Roses, Hope Has a Place, Tea-House Moon, Once You Had Gold, La Soñadora, On My Way Home, Oriel Window, I May Not Awaken]
+      - title: Paint the Sky with Stars
+        year: 1997
+        songs: [Only If..., Paint the Sky with Stars, Willows on the Water]
+      - title: A Day Without Rain
+        year: 2000
+        songs: [A Day Without Rain, Wild Child, Only Time, Tempus Vernum, Deora Ar Mo Chroí, "Flora's Secret", Fallen Embers, Silver Inches, Pilgrim, One by One, The First of Autumn, Lazy Days, Isobella]
+      - title: Soundtracks
+        zh: 电影歌曲
+        songs:
+          - { title: May It Be, from: 指环王：护戒使者, from_en: "The Lord of the Rings: The Fellowship of the Ring" }
+          - { title: Aníron (I Desire), from: 指环王：护戒使者, from_en: "The Lord of the Rings: The Fellowship of the Ring" }
+          - Song of the Sandman (Lullaby)
+          - Oíche Chiúin (Silent Night)
+      - title: Amarantine
+        year: 2005
+        songs: [Less Than a Pearl, Amarantine, "It's in the Rain", If I Could Be Where You Are, The River Sings, Long Long Journey, Sumiregusa (Wild Violet), Someone Said Goodbye, A Moment Lost, Drifting, Amid the Falling Snow, Water Shows the Hidden Heart, Spaghetti Western Theme from The Celts, Adeste Fideles, The Magic of the Night, We Wish You a Merry Christmas, Christmas Secrets]
+      - title: And Winter Came...
+        year: 2008
+        songs: [And Winter Came..., Journey of the Angels, White Is in the Winter Night, "O Come, O Come, Emmanuel", Trains and Winter Rains, Dreams Are More Precious, Last Time by Moonlight, One Toy Soldier, Stars and Midnight Blue, The Spirit of Christmas Past, My! My! Time Flies!, Miraculum]
+      - title: Dark Sky Island
+        year: 2015
+        songs: [The Humming, So I Could Find My Way, Even in the Shadows, The Forge of the Angels, Echoes in Rain, I Could Never Say Goodbye, Dark Sky Island, Sancta Maria, Astra et Luna, The Loxian Gates, Diamonds on the Water, Solace, Pale Grass Blue, Remember Your Smile]
+      - title: Singles
+        zh: 单曲
+        songs:
+          - { title: Dive, with: Salvatore Ganacci & Alex Aris }
+  # 神话曲按达成时间排；mothy 的歌照 VocaDB，分成恶之系列、上发条的摇篮曲、七宗罪和其他。
+  # 暗黑森林的马戏团在 VocaDB 上只有マチゲリータ的原曲一首
+  - by: VOCALOID
+    box: VOCALOID
+    albums:
+      - title: 神话曲
+        songs:
+          - { title: みくみくにしてあげる♪【してやんよ】, zh: 把你给MIKUMIKU掉, by: ika, with: 初音ミク }
+          - { title: メルト, zh: Melt, by: ryo, with: 初音ミク }
+          - { title: 千本桜, zh: 千本樱, by: 黒うさP, with: 初音ミク }
+          - { title: マトリョシカ, zh: 俄罗斯套娃, by: ハチ, with: 初音ミク & GUMI }
+          - { title: モザイクロール, zh: 马赛克卷, by: DECO*27, with: GUMI }
+          - { title: ワールズエンド・ダンスホール, zh: 世末舞厅, by: wowaka, with: 初音ミク & 巡音ルカ }
+          - { title: 初音ミクの消失, zh: 初音未来的消失, by: cosMo@暴走P, with: 初音ミク }
+          - { title: アスノヨゾラ哨戒班, zh: 明日的夜空哨戒班, by: Orangestar, with: IA }
+          - { title: ゴーストルール, zh: 幽灵法则, by: DECO*27, with: 初音ミク }
+          - { title: 六兆年と一夜物語, zh: 六兆年零一夜物语, by: kemu, with: IA }
+          - { title: 砂の惑星, zh: 砂之行星, by: ハチ, with: 初音ミク }
+          - { title: ワールドイズマイン, zh: 世界第一公主殿下, by: ryo, with: 初音ミク }
+          - { title: ローリンガール, zh: Rolling Girl, by: wowaka, with: 初音ミク }
+          - { title: アンノウン・マザーグース, zh: 不为人知的鹅妈妈童谣, by: wowaka, with: 初音ミク }
+          - { title: ドーナツホール, zh: 甜甜圈洞, by: ハチ, with: GUMI }
+          - { title: 脳漿炸裂ガール, zh: 脑浆炸裂Girl, by: れるりり, with: 初音ミク & GUMI }
+          - { title: 天ノ弱, zh: 天之弱, by: "164", with: GUMI }
+          - { title: 裏表ラバーズ, zh: 里表情人, by: wowaka, with: 初音ミク }
+          - { title: 炉心融解, by: iroha, with: 鏡音リン }
+          - { title: ウミユリ海底譚, zh: 海百合海底谭, by: n-buna, with: 初音ミク }
+          - { title: ロミオとシンデレラ, zh: 罗密欧与灰姑娘, by: doriko, with: 初音ミク }
+          - { title: ロキ, zh: Roki, by: みきと, with: 鏡音リン & みきと }
+          - { title: ヒバナ, zh: 火花, by: DECO*27, with: 初音ミク }
+          - { title: ベノム, zh: 猛毒, by: かいりきベア, with: flower }
+      - title: 恶之系列
+        year: 2008
+        songs:
+          - { title: 悪ノ娘, zh: 恶之娘, by: mothy, with: 鏡音リン }
+          - { title: 悪ノ召使, zh: 恶之召使, by: mothy, with: 鏡音レン }
+          - { title: リグレットメッセージ, by: mothy, with: 鏡音リン }
+          - { title: 置き去り月夜抄, by: mothy, with: 鏡音リン & 鏡音レン }
+          - { title: South North Story, by: mothy, with: 鏡音リン }
+          - { title: 白ノ娘, zh: 白之娘, by: mothy, with: 初音ミク }
+          - { title: 黄燐の炎, by: mothy, with: 鏡音リン }
+      - title: 上发条的摇篮曲
+        year: 2008
+        songs:
+          - { title: 言葉遊び, by: mothy, with: 鏡音リン }
+          - { title: ぜんまい仕掛けの子守唄, zh: 上发条的摇篮曲, by: mothy, with: 鏡音リン }
+          - { title: 箱庭の少女, by: mothy, with: 初音ミク }
+          - { title: Re_birthday, by: mothy, with: 鏡音レン }
+          - { title: ネジと歯車とプライド, by: mothy, with: 鏡音リン }
+          - { title: ハートビート・クロックタワー, by: mothy, with: KAITO }
+          - { title: 針音ノ時計塔, by: mothy, with: KAITO & 歌愛ユキ }
+      - title: 七宗罪
+        year: 2009
+        songs:
+          - { title: 悪食娘コンチータ, by: mothy, with: MEIKO }
+          - { title: 円尾坂の仕立屋, zh: 圆尾坂的裁缝师, by: mothy, with: 巡音ルカ }
+          - { title: ヴェノマニア公の狂気, by: mothy, with: 神威がくぽ }
+          - { title: 悪徳のジャッジメント, by: mothy, with: KAITO }
+          - { title: 眠らせ姫からの贈り物, by: mothy, with: 初音ミク }
+          - { title: ネメシスの銃口, by: mothy, with: GUMI }
+          - { title: 七つの罪と罰, by: mothy }
+      - title: mothy 的其他歌
+        songs:
+          - { title: 10分の恋, by: mothy, with: 鏡音リン }
+          - { title: moonlit bear, by: mothy, with: 初音ミク }
+          - { title: 無口な君へ, by: mothy, with: 鏡音リン }
+          - { title: 僕とカエルのラブロマンス, by: mothy, with: 鏡音レン }
+          - { title: 満月の実験室, by: mothy, with: 鏡音リン }
+          - { title: 最後のリボルバー, by: mothy, with: GUMI }
+          - { title: master of the graveyard, by: mothy, with: 鏡音リン、鏡音レン & MEIKO }
+          - { title: 森へようこそ, by: mothy }
+          - { title: ウェンディ, by: mothy, with: 鏡音リン }
+          - { title: 砂漠のBLUEBIRD, by: mothy, with: 鏡音レン }
+          - { title: マダム・メリーゴーランド, by: mothy, with: 初音ミク }
+          - { title: るりらるりらと響く唄, by: mothy, with: 鏡音リン & 鏡音レン }
+          - { title: クロノ・ストーリー, by: mothy, with: 巡音ルカ、鏡音リン & 鏡音レン }
+          - { title: 赤い靴のパレード, by: mothy }
+          - { title: 追想のオルゴール, by: mothy, with: 巡音ルカ }
+          - { title: 五番目のピエロ, by: mothy, with: 鏡音レン }
+          - { title: kagamination HEART, by: mothy }
+          - { title: 開廷5分前, by: mothy }
+          - { title: master of the court, by: mothy, with: 初音ミク }
+          - { title: 樹の乙女～千年のヴィーゲンリート～, by: mothy, with: 初音ミク }
+          - { title: 茶番カプリシオ, by: mothy }
+          - { title: 待ち続けた手紙, by: mothy, with: 鏡音レン }
+          - { title: プラトーの花, by: mothy, with: 初音ミク }
+          - { title: 白いレンガと黒い喪服, by: mothy, with: 鏡音リン }
+          - { title: 魔女ザルムホーファーの逃亡, by: mothy, with: MEIKO }
+          - { title: 「Ma」計画, by: mothy }
+          - { title: 預言者メリーゴーランド, by: mothy }
+          - { title: チミドロスイッチ, by: mothy, with: MAYU }
+          - { title: 僕らを見ていた, by: mothy, with: 巡音ルカ }
+          - { title: 拷問塔は眠らない, by: mothy, with: VY1 }
+          - { title: 奇跡の行方 ~CATASTROPHE~, by: mothy, with: 巡音ルカ }
+          - { title: 「Ma」サバイバル ~ 生き残るのは誰だ？ ~, by: mothy }
+          - { title: 魔道師二人旅～長壁と番人～, by: mothy, with: GUMI }
+          - { title: そして少女は狂いだした―終末月夜抄―, by: mothy, with: GUMI }
+          - { title: master of the hellish yard, by: mothy, with: GUMI }
+          - { title: またたき, by: mothy, with: 鏡音リン }
+          - { title: グラスレッドの肖像, by: mothy, with: GUMI }
+          - { title: 野ざらしの首、鬼ヶ島にて, by: mothy, with: 神威がくぽ }
+          - { title: Drug Of Gold, by: mothy, with: KAITO }
+          - { title: 終末少年ヘンゼル, by: mothy, with: 鏡音レン }
+          - { title: Unlock Blackbox, by: mothy }
+          - { title: どこかで聞いた唄, by: mothy, with: 猫村いろは }
+          - { title: バリーゾールの子供は一人っ子, by: mothy, with: 鏡音レン & 鏡音リン }
+          - { title: Queen Of The Glass, by: mothy, with: 初音ミク }
+          - { title: 英雄の鎧は常に紅く, by: mothy, with: MEIKO }
+          - { title: あの橋に誓って, by: mothy, with: 巡音ルカ }
+          - { title: 逆さ墓標のネオマリア, by: mothy, with: MAYU }
+          - { title: 彼の王は泥より生まれた, by: mothy, with: 鏡音レン }
+          - { title: master of the heavenly yard, by: mothy, with: 鏡音レン & 鏡音リン }
+          - { title: 合わせ鏡の使者, by: mothy, with: 鏡音リン & 鏡音レン }
+          - { title: 君はただ二回飛べばいい, by: mothy, with: 鏡音レン }
+          - { title: バニカ・コンチェルト!!, by: mothy, with: MEIKO }
+          - { title: 悪の因果は終わらない, by: mothy, with: 初音ミク }
+          - { title: ソング オブ サードピリオド, by: mothy }
+          - { title: 創世少女グレーテル, by: mothy, with: 鏡音リン }
+          - { title: grEAT journey, by: mothy }
+          - { title: 臆病な黒鳥の唄, by: mothy, with: 初音ミク }
+          - { title: モウモク少女とテンシ様, by: mothy, with: 初音ミク }
+          - { title: 鋼鉄令嬢リリアルネ, by: mothy, with: 鏡音リン }
+          - { title: 去り人達のワルツ, by: mothy, with: 鏡音リン }
+          - { title: Outlaw＆Marionette, by: mothy, with: 鏡音レン }
+          - { title: 双兎が来りて笛を吹く, by: mothy, with: 鏡音リン & 鏡音レン }
+          - { title: アトリエオルロージュ, by: mothy, with: 重音テト }
+          - { title: シスタークラリスの奇妙な一夜, by: mothy, with: 結月ゆかり & 初音ミク }
+          - { title: 千年の誓いの果てに, by: mothy, with: 初音ミク }
+          - { title: 矛盾のグリムジエンド, by: mothy, with: KAITO }
+          - { title: 語り部Y, by: mothy, with: 結月ゆかり }
+          - { title: 魔女と幸せの花, by: mothy, with: 初音ミク }
+          - { title: リストランテシミテーロ, by: mothy, with: 結月ゆかり }
+          - { title: 食材の多い料理店, by: mothy, with: KAITO }
+          - { title: "969", by: mothy, with: 重音テト }
+          - { title: 夕闇伯爵の招待状, by: mothy, with: 氷山キヨテル }
+          - { title: 彼女とタロの散歩道, by: mothy, with: 鏡音リン }
+          - { title: 宴の帰り思いを馳せる, by: mothy, with: 氷山キヨテル }
+          - { title: Revolution Red, by: mothy, with: MEIKO }
+          - { title: 墓で眠る皇女 それを守る凶女, by: mothy, with: MEIKO }
+          - { title: 葛藤・円尾坂, by: mothy, with: MEIKO }
+          - { title: ラシンバース, by: mothy }
+      - title: Bad End Night
+        year: 2012
+        songs:
+          - { title: Bad∞End∞Night, by: ひとしずくP × やま△ }
+          - { title: Crazy∞nighT, by: ひとしずくP × やま△ }
+          - { title: Twilight∞nighT, by: ひとしずくP × やま△ }
+          - { title: EveR∞LastinG∞NighT, by: ひとしずくP × やま△ }
+      - title: 暗黑森林的马戏团
+        year: 2008
+        songs:
+          - { title: 暗い森のサーカス, zh: 暗黑森林的马戏团, by: マチゲリータ, with: 初音ミク }
   - by: Queen
     songs:
       - { title: Bohemian Rhapsody, zh: 波西米亚狂想曲 }

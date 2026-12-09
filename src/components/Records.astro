@@ -56,7 +56,7 @@ const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map
         const from = [a.box ? name : '', album, al.year].filter(Boolean).join(' · ');
         return { title, year: al.year, label, songs: al.songs.map(x => push(typeof x === 'string' ? { title: x } : x, label, from)) };
       });
-      return { by, box: true, name, sub: a.box ? by : '', bg, ink, albums, count: albums.reduce((k, al) => k + al.songs.length, 0) };
+      return { by, box: true, name, sub: name !== by ? by : '', bg, ink, albums, count: albums.reduce((k, al) => k + al.songs.length, 0) };
     }
     return { by, box: false, songs: (a.songs ?? []).map(x => {
       const label = pick(x.title + 'l')[1];
