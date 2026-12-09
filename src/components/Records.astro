@@ -29,25 +29,38 @@ const home = root(lang);
 const fill = (str: string, ...a: (string | number)[]) => { let i = 0; return str.replace(/\{\}/g, () => String(a[i++])); };
 const data: Record<string, unknown>[] = records.map(r => ({ title: main(r.x), sub: sub(r.x), aka: r.x.aka ?? '', by: r.x.by ?? '', year: r.x.year ?? '', kind: s[r.x.kind ?? 'stage'], plays: r.x.plays, label: r.label, ink: contrast(r.label) }));
 
-// 下层：7 寸单曲，一格一类，格里按音乐人分组；同一位音乐人的纸套同一个颜色。“全部作品”是一整盒。
-type Song = { title: string; zh?: string; from?: string; from_en?: string };
-type Artist = { by?: string; all?: boolean; songs?: Song[] };
+// 下层：7 寸单曲，一格一类，格里按音乐人分组；同一位音乐人的纸套同一个颜色。
+// 歌多的音乐人装成一个套装盒，点开是一张曲目单，按专辑分栏，每一首都能放上唱机。
+type Song = { title: string; zh?: string; from?: string; from_en?: string; with?: string };
+type Album = { title?: string; zh?: string; year?: number; songs: (Song | string)[] };
+type Artist = { by?: string; box?: string; box_en?: string; songs?: Song[]; albums?: Album[] };
 const PAPER = ['#c8a878', '#d8c8a0', '#a8b8a0', '#c8a098', '#a8b0c0', '#d0b888', '#b8a8c0', '#e0d0b0'];
 const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map(([name, artists]) => { const crate = lang === 'en' ? s.crates[name] ?? name : name; return {
   name, label: crate,
   groups: artists.map(a => {
     const by = a.by || s.unknown, paper = PAPER[Math.floor(hash(by + 'p') * PAPER.length)];
     const pick = (seed: string) => PALETTES[Math.floor(hash(seed) * PALETTES.length)];
-    if (a.all) {
-      const [bg, , ink] = pick(by + 'box');
-      const label = pick(by + 'l')[1];
-      data.push({ single: true, all: true, title: by, by, crate, label, ink: contrast(label) });
-      return { by, all: true, i: data.length - 1, bg, ink };
+    const push = (x: Song, label: string, from: string) => {
+      const show = (lang === 'zh' && x.zh) || x.title;
+      data.push({ single: true, title: show, sub: show === x.title ? x.zh ?? '' : x.title, by: a.by ?? '', with: x.with ?? '', from, crate, label, ink: contrast(label) });
+      return { i: data.length - 1, show };
+    };
+    if (a.albums) {
+      const name = (lang === 'en' && a.box_en) || a.box || by;
+      const [bg, , ink] = pick(name + 'box');
+      const albums = a.albums.map(al => {
+        const title = al.title ? (lang === 'zh' && al.zh) || al.title : '';
+        const label = pick(by + (al.title ?? '') + 'l')[1];
+        // 出处：游戏写“群星 · 乌托邦”，专辑写“《家》 · 1984”
+        const album = title && !a.box && lang === 'zh' ? `《${title}》` : title;
+        const from = [a.box ? name : '', album, al.year].filter(Boolean).join(' · ');
+        return { title, year: al.year, label, songs: al.songs.map(x => push(typeof x === 'string' ? { title: x } : x, label, from)) };
+      });
+      return { by, box: true, name, sub: a.box ? by : '', bg, ink, albums, count: albums.reduce((k, al) => k + al.songs.length, 0) };
     }
-    return { by, all: false, songs: (a.songs ?? []).map(x => {
-      const show = (lang === 'zh' && x.zh) || x.title, label = pick(x.title + 'l')[1];
-      data.push({ single: true, title: show, sub: show === x.title ? x.zh ?? '' : x.title, by: a.by ?? '', from: (lang === 'en' ? x.from_en : x.from) ?? '', crate, label, ink: contrast(label) });
-      return { i: data.length - 1, show, paper, label };
+    return { by, box: false, songs: (a.songs ?? []).map(x => {
+      const label = pick(x.title + 'l')[1];
+      return { ...push(x, label, (lang === 'en' ? x.from_en : x.from) ?? ''), paper, label };
     }) };
   }),
 }; });
@@ -142,6 +155,25 @@ const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map
   .seven .name { position: absolute; left: 8px; right: 8px; bottom: 8px; font: 700 12.5px/1.2 Georgia, 'Noto Serif SC', serif; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .boxset { width: 150px; height: 112px; color: var(--k); background: repeating-linear-gradient(0deg, #ffffff08 0 2px, #00000012 2px 4px), linear-gradient(90deg, #ffffff14, #0000 30%, #0005), var(--b); box-shadow: 0 6px 12px #000b, inset 0 0 0 1px #0005; border-radius: 3px; }
   .boxset .who { position: absolute; left: 10px; right: 10px; top: 16px; font: 700 16px/1.25 Georgia, 'Noto Serif SC', serif; text-align: left; }
+  .boxset .sub { position: absolute; left: 10px; right: 10px; top: 58px; font-size: 11px; opacity: .8; text-align: left; }
+  .boxset[aria-expanded=true] { transform: translateY(-5px); box-shadow: 0 0 0 3px #e6d6ac, 0 12px 18px #000c; }
+  /* 打开的套装盒：一张曲目单铺在格子里，一张专辑一栏，左边一道专辑标签的颜色 */
+  .liner { flex: 1 0 100%; box-sizing: border-box; padding: 16px 18px 18px; background: #ece1c4; color: #2a2118; box-shadow: 0 6px 16px #000a; }
+  .liner[hidden] { display: none; }
+  .liner header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; border-bottom: 2px solid #4a2c16; padding-bottom: 8px; }
+  .liner h4 { margin: 0; font: 700 19px/1.3 'Noto Serif SC', Georgia, serif; color: #8a1f1a; }
+  .liner header span { color: #6b5f4f; font-size: 14px; }
+  .liner .shut { margin-left: auto; padding: 6px 12px; min-height: 36px; border: 2px solid #4a2c16; background: none; color: #2a2118; font: inherit; font-size: 14px; cursor: pointer; }
+  .liner .shut:hover { background: #4a2c1622; }
+  .albums { columns: 230px; column-gap: 26px; }
+  .album { break-inside: avoid; margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--l); }
+  .album h5 { margin: 0 0 4px; font: 700 15px/1.3 'Noto Serif SC', Georgia, serif; }
+  .album h5 small { margin-left: 8px; font-weight: 400; font-size: 12px; color: #6b5f4f; }
+  .album ol { margin: 0; padding-left: 26px; font-size: 13px; color: #6b5f4f; }
+  .trk { display: block; width: 100%; padding: 3px 4px; border: 0; background: none; color: #2a2118; font: inherit; font-size: 14px; line-height: 1.3; text-align: left; cursor: pointer; }
+  .trk:hover, .trk:focus-visible { background: #4a2c161c; outline: none; text-decoration: underline; text-underline-offset: 3px; }
+  .trk:focus-visible { box-shadow: inset 0 0 0 2px #8a1f1a; }
+  .trk.playing { background: var(--l); color: var(--k); text-decoration: none; }
   .boxset .stamp { position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; border: 2px solid #b8302a; color: #b8302a; background: #f0e4c4; font: 700 12px/1.4 'Noto Serif SC', Georgia, serif; letter-spacing: .1em; transform: rotate(-6deg); }
   .seven:hover, .seven:focus-visible, .boxset:hover, .boxset:focus-visible { transform: translateY(-5px) rotate(-1deg); box-shadow: 0 12px 18px #000c; outline: none; }
   .seven:focus-visible, .boxset:focus-visible { box-shadow: 0 0 0 3px #f0c878, 0 12px 18px #000c; }
@@ -195,8 +227,23 @@ const crates = Object.entries(parse(singlesRaw) as Record<string, Artist[]>).map
       <div class="bin">
         <h3>{c.label}</h3>
         <div class="sevens">
-          {c.groups.map(g => g.all ? (
-            <button class="boxset" type="button" data-i={g.i} style={`--b:${g.bg};--k:${g.ink}`} aria-label={`${g.by} · ${s.all}`}><span class="who">{g.by}</span><span class="stamp">{s.all}</span></button>
+          {c.groups.map((g, gi) => g.box ? (
+            <Fragment>
+              <button class="boxset" type="button" aria-expanded="false" aria-controls={`liner-${c.name}-${gi}`} style={`--b:${g.bg};--k:${g.ink}`}>
+                <span class="who">{g.name}</span>{g.sub && <span class="sub">{g.sub}</span>}<span class="stamp">{fill(s.tracks, g.count)}</span>
+              </button>
+              <div class="liner" id={`liner-${c.name}-${gi}`} hidden>
+                <header><h4>{g.name}</h4>{g.sub && <span>{g.sub}</span>}<button type="button" class="shut">{s.shut}</button></header>
+                <div class="albums">
+                  {g.albums!.map(al => (
+                    <section class="album" style={`--l:${al.label};--k:${contrast(al.label)}`}>
+                      {al.title && <h5>{al.title}{al.year && <small>{al.year}</small>}</h5>}
+                      <ol>{al.songs.map(x => <li><button class="trk" type="button" data-i={x.i}>{x.show}</button></li>)}</ol>
+                    </section>
+                  ))}
+                </div>
+              </div>
+            </Fragment>
           ) : (
             <div class="artist">
               <span class="tab">{g.by}</span>

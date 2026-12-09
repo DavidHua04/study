@@ -1,8 +1,10 @@
 # 唱片架下层：7 寸单曲。一格一类，类名随便改、随便加（英文版的类名在 src/lib/text.ts 的 records.crates）。
 # 每格里按音乐人分组：
 #   by     音乐人/作曲
-#   all    true = 全部作品都喜欢，不用一首首列
-#   songs  一首首列：title 原名；zh 中文名（有才填）；from 出自哪里（中文）；from_en 英文版显示的出处
+#   songs  一首首列：title 原名；zh 中文名（有才填）；from 出自哪里（中文）；from_en 英文版显示的出处；with 合作的人
+#   albums 歌太多时改用这个：整位音乐人（或整部游戏）装成一个套装盒，页面上点开才看到里面的歌。
+#          box / box_en 盒子上写的名字（不填就写 by）；每张专辑 title 名字、zh 中文名、year 年份、songs 同上
+#          songs 里只有名字的可以直接写一行字符串
 
 电影:
   # 汉斯·季默：Time 和加勒比海盗是我点的，其余是按“宏大”挑的，不喜欢就删
@@ -44,6 +46,158 @@
   - by: Dreamtale
     songs:
       - { title: The Dawn, zh: 亡灵序曲, from: 魔兽世界, from_en: World of Warcraft (fan video) }
+  # 曲目照 Steam 上“Stellaris: Complete Soundtrack”的 18 张碟。碟名是按曲名认出来的，认不出的就只写碟号
+  - by: Andreas Waldetoft
+    box: 群星
+    box_en: Stellaris
+    albums:
+      - title: Stellaris
+        zh: 本体
+        year: 2016
+        songs:
+          - "Stellaris Suite: Creation and Beyond"
+          - { title: Faster Than Light, with: Mia Stegmar }
+          - Deep Space Travels
+          - To The End Of The Galaxy
+          - In Search Of Life
+          - Spatial Lullaby
+          - Gravitational Constant
+          - Alpha Centauri
+          - Genesis
+          - The Celestial City
+          - Infinite Being
+          - Pillars of Creation
+          - Distant Nebula
+          - Sigmatauri
+          - Journey Through the Galaxy
+          - Riding The Solar Wind
+          - The Birth Of a Star
+          - Luminescence
+          - { title: Distant Nebula (Vocal), with: Mia Stegmar }
+          - Faster Than Light (Instrumental)
+          - Battle For Supremacy
+          - Infinite Being (Additional Take)
+          - To The End Of The Galaxy (Additional Take)
+      - title: Disc 5
+        songs: [Dragon Breath, Assembling The Fleet, The Awakened, The Titan, The Last Stand]
+      - title: Utopia
+        zh: 乌托邦
+        songs: [Utopia Main Title, A New Dawn, Towards Utopia, The Imperial Fleet, Cradle Of The Galaxy, In Memory Of Mr]
+      - title: Disc 4
+        songs: [The Imperial Fleet Second Coming, In Memory Of Mr Luminous Flux, Towards Utopia Nova Flare]
+      - title: Synthetic Dawn
+        zh: 合成黎明
+        songs: [Robotics And Beyond, Robotics, Synthetic God]
+      - title: Apocalypse
+        zh: 天启
+        songs: [Then Comes Light, Doomsday, Hostile Fleet Detected, For as Long as I Shall Live]
+      - title: Distant Stars
+        zh: 遥远群星
+        songs: [One Galaxy, Adagio Stellar, Into The Dark, Distant Stars Trailer Theme]
+      - title: Disc 8
+        songs: [Hidden Motives, Dark Minds, The Master Plan, The March Of Profit]
+      - title: Disc 9
+        songs: [Among The Ruins, Finding Sanctuary, Abyss, Our Heritage]
+      - title: Disc 10
+        songs: [A Brighter Tomorrow, Hegemonic Dominion, Call To Assembly, Unity and Paperwork]
+      - title: Nemesis
+        zh: 复仇女神
+        songs: [Coronation Of The Dark Emperor, Nemesis Main Theme, Supermassive Fleet]
+      - title: Overlord
+        zh: 霸主
+        songs: [Stargazer, Beyond, Methonos, Gather the Fleet, Overlord Menu Music]
+      - title: Astral Planes
+        zh: 星界
+        songs: [Through the Astral Rift, The Formless, Eternal Dance of Photons]
+      - title: Disc 14
+        songs: [Quantum Spawn, Synthetic Sun, BLADE, City of Arcane, Quantum Soul, Titanomachia II, Undercurrent]
+      - title: Grand Archive
+        zh: 大档案馆
+        songs: [Grand Archive Theme, Primal Calling Theme, Voidworm Theme]
+      - title: BioGenesis
+        zh: 生物起源
+        songs: [BioGenesis, Unknown Beauty, Currents, Darkness Awakening, Danger Embrace, Evolution, A New Place]
+      - title: Disc 17
+        songs: [Enter the Shroud, The Composer of Strands, The Mindwardens, The Reckoning]
+      - title: Disc 18
+        songs: [Boarding the Arkship, Echoes of Home, Enlightment, Stellar Pilgrims, The Departure, Towards the Unknown, Waylines, Manduul Haan]
+  # 一关一首。春之摇篮曲、Faded 新手版、炫彩天空之梦和别的关同一首歌，没列
+  - by: BoomBit / Cheetah Mobile
+    box: 跳舞的线
+    box_en: Dancing Line
+    albums:
+      - title: Levels
+        zh: 关卡
+        year: 2016
+        songs:
+          - { title: The Winter, zh: 寒冬 }
+          - { title: The Desert, zh: 沙漠 }
+          - { title: The Storm, zh: 风暴 }
+          - { title: The Chaos, zh: 混沌 }
+          - { title: The Piano, zh: 钢琴 }
+          - { title: The Autumn, zh: 秋天 }
+          - { title: The Plains, zh: 田野 }
+          - { title: The Cathedral, zh: 大教堂 }
+          - { title: The Earth, zh: 地球 }
+          - { title: The Crystal, zh: 水晶 }
+          - { title: The Mountains, zh: 山脉 }
+          - { title: The Chinese Garden, zh: 中国园林 }
+          - { title: "The Sailor's Tale", zh: 水手传说 }
+          - { title: All About Us, with: Marta }
+          - { title: The Halloween, zh: 万圣节 }
+          - { title: The Time, zh: 时光 }
+          - { title: The Maze, zh: 迷宫 }
+          - { title: The Christmas Eve, zh: 圣诞前夕 }
+          - { title: The Savanna, zh: 稀树草原 }
+          - { title: The Valentines, zh: 情人节, with: Marta }
+          - { title: The West, zh: 西部世界 }
+          - { title: The Spring, zh: 春天 }
+          - { title: Dream of Sky, zh: 天空之梦 }
+          - { title: The Hip Hop Evolution, zh: 嘻哈演变 }
+          - { title: The Football, zh: 足球 }
+          - { title: The Ugly Duckling, zh: 丑小鸭 }
+          - { title: The Legend of Assassin, zh: 刺客传奇 }
+          - { title: The Halloween Puzzle, zh: 万圣节魔方 }
+          - { title: The Racing, zh: 赛车 }
+          - { title: The Christmas Party, zh: 圣诞节派对 }
+          - { title: The End, zh: 末日, with: theo5970 }
+          - { title: The Spring Festival, zh: 春节 }
+          - { title: The Ocean, zh: 海洋 }
+          - { title: The Alley, zh: 青石巷, with: 魏琮霏 }
+          - { title: The Easter, zh: 复活节 }
+          - { title: The Taurus, zh: 金牛座 }
+          - { title: The Exodus, zh: 出埃及记 }
+          - { title: The Basketball, zh: 篮球 }
+          - { title: The War, zh: 战殇 }
+          - { title: The Amusement Park, zh: 游乐园 }
+          - { title: The Indian Journey, zh: 印度情缘 }
+          - { title: The Romance, zh: 心动 }
+          - { title: The Third Anniversary, zh: 三周年 }
+          - { title: The Video Game, zh: 电玩 }
+          - { title: The Samurai, zh: 武士 }
+          - { title: The Journey, zh: 旅程 }
+          - { title: The Wizard of Oz, zh: 绿野仙踪 }
+          - { title: The Space, zh: 空间 }
+          - { title: The Loong, zh: 龙 }
+          - { title: The Mystery, zh: 秘境 }
+      - title: Remix
+        zh: 混音关
+        songs:
+          - { title: The Winter (House Remix), zh: 暗夜寒冬 }
+          - { title: The Beach (Dance Remix), zh: 沙滩 }
+          - { title: The Plains (Reggae Remix), zh: 雷鬼田野 }
+          - { title: The Storm (Blues Remix), zh: 蓝调风暴 }
+          - { title: The Earth (Color Remix), zh: 多彩地球 }
+          - { title: The Cathedral (Rock Remix), zh: 摇滚大教堂 }
+          - { title: Dream of Sky (Chamber Remix), zh: 天空之梦（室内混音版） }
+      - title: Removed
+        zh: 已下架
+        songs:
+          - { title: The Beginning, zh: 序幕 }
+          - { title: Faded, with: Alan Walker }
+          - { title: Faded (Original), with: Alan Walker }
+          - { title: Despacito, with: "Luis Fonsi, Daddy Yankee" }
+          - { title: Alone, with: Alan Walker }
 
 古典与交响:
   - by: Antonio Vivaldi
@@ -64,13 +218,393 @@
       - { title: 酒神颂 }
 
 独奏:
-  - { by: Lindsey Stirling, all: true }
-  - { by: Richard Clayderman, all: true }
-  - { by: Paco de Lucía, all: true }
-  - { by: Estas Tonne, all: true }
+  # 录音室专辑（含豪华版多出来的歌）、EP、单曲和合作单曲，照英文维基的唱片目录
+  - by: Lindsey Stirling
+    albums:
+      - title: Lindsey Stirling
+        year: 2012
+        songs:
+          - Electric Daisy Violin
+          - "Zi-Zi's Journey"
+          - Crystallize
+          - Song of the Caged Bird
+          - Moon Trance
+          - Minimal Beat
+          - Transcendence
+          - Elements
+          - Shadows
+          - Spontaneous Me
+          - Anti Gravity
+          - Stars Align
+          - Crystallize Mashup
+          - My Immortal
+      - title: Shatter Me
+        year: 2014
+        songs:
+          - Beyond the Veil
+          - Mirror Haus
+          - V-Pop
+          - { title: Shatter Me, with: Lzzy Hale }
+          - Heist
+          - Roundtable Rival
+          - Night Vision
+          - Take Flight
+          - Ascendance
+          - { title: We Are Giants, with: Dia Frampton }
+          - Swag
+          - Master of Tides
+          - Eclipse
+          - Sun Skip
+          - Senbonzakura
+      - title: Brave Enough
+        year: 2016
+        songs:
+          - Lost Girls
+          - { title: Brave Enough, with: Christina Perri }
+          - The Arena
+          - The Phoenix
+          - { title: Where Do We Go, with: Carah Faye }
+          - { title: Those Days, with: Dan + Shay }
+          - Prism
+          - { title: Hold My Heart, with: ZZ Ward }
+          - { title: Mirage, with: Raja Kumari }
+          - { title: "Don't Let This Feeling Fade", with: Rivers Cuomo & Lecrae }
+          - First Light
+          - { title: "Love's Just a Feeling", with: Rooty }
+          - { title: Something Wild, with: Andrew McMahon }
+          - "Gavi's Song"
+          - Waltz
+          - Powerlines
+          - Forgotten Voyage
+          - Activate
+      - title: Warmer in the Winter
+        year: 2017
+        songs:
+          - Dance of the Sugar Plum Fairy
+          - { title: "You're a Mean One, Mr. Grinch", with: Sabrina Carpenter }
+          - { title: "Christmas C'mon", with: Becky G }
+          - Carol of the Bells
+          - Angels We Have Heard on High
+          - I Saw Three Ships
+          - Let It Snow
+          - { title: Warmer in the Winter, with: Trombone Shorty }
+          - What Child Is This
+          - All I Want for Christmas
+          - { title: Time to Fall in Love, with: Alex Gaskarth }
+          - Jingle Bell Rock
+          - Silent Night
+          - We Three Gentlemen
+          - O Come, Emmanuel
+          - I Wonder As I Wander
+          - Santa Baby
+          - Somewhere In My Memory
+          - Hallelujah
+          - Mary, Did You Know?
+          - Home For The Holidays
+      - title: Artemis
+        year: 2019
+        songs:
+          - Underground
+          - Artemis
+          - Til the Light Goes Out
+          - Between Twilight
+          - Foreverglow
+          - { title: Love Goes On and On, with: Amy Lee }
+          - Masquerade
+          - Sleepwalking
+          - Darkside
+          - { title: The Upside, with: Elle King }
+          - Guardian
+          - Aurora
+          - Embers
+          - Torch Bringer
+      - title: Lose You Now
+        year: 2021
+        songs:
+          - { title: Lose You Now, with: Mako }
+          - { title: "What You're Made Of", with: Kiesza }
+      - title: Snow Waltz
+        year: 2022
+        songs:
+          - Sleigh Ride
+          - God Rest Ye Merry Gentlemen
+          - { title: Crazy for Christmas, with: Bonnie McKee }
+          - Feliz Navidad
+          - Joy to the World
+          - Snow Waltz
+          - { title: Christmas Time with You, with: Frawley }
+          - Little Drummer Boy
+          - O Come, O Come Emmanuel
+          - O Holy Night
+          - { title: Magic, with: David Archuleta }
+          - Deck the Halls
+          - Ice Storm
+          - Manger / Noel
+          - Dreidel
+          - Yuletide Regale
+          - We Wish You a Merry Christmas
+      - title: Duality
+        year: 2024
+        songs:
+          - Evil Twin
+          - Eye of the Untold Her
+          - Surrender
+          - Serenity Found
+          - Untamed
+          - Purpose
+          - The Scarlet Queen
+          - { title: Inner Gold, with: Royal & the Serpent }
+          - { title: Survive, with: Walk off the Earth }
+          - Kintsugi
+          - Firefly Alley
+          - Les Fées
+          - Dream Weaver
+          - { title: Unfolding, with: Rachel Platten }
+          - Monday Not Sick Anymore
+      - title: Singles
+        zh: 单曲
+        songs:
+          - Kashmir
+          - Heavy Weight
+      - title: Collaborations
+        zh: 合作单曲
+        songs:
+          - { title: By No Means, with: Eppic }
+          - { title: Party Rock Anthem, with: Jake Bruene & Frank Sacramone }
+          - { title: Starships, with: Megan Nicole }
+          - { title: Grenade, with: Alex Boye & the Salt Lake Pops }
+          - { title: Some Kind of Beautiful / Thrift Shop, with: Tyler Ward }
+          - { title: Daylight / I Knew You Were Trouble, with: Tyler Ward & Chester See }
+          - { title: Mission Impossible, with: The Piano Guys }
+          - { title: Radioactive, with: Pentatonix }
+          - { title: Star Wars Medley, with: Peter Hollens }
+          - { title: All of Me, with: John Legend }
+          - { title: Papaoutai, with: Pentatonix }
+          - { title: Beautiful Times, with: Owl City }
+          - { title: Loud, with: Jessie J }
+          - { title: Sounds Like Heaven, with: Marina Kaye }
+          - { title: Pure Imagination, with: Josh Groban & The Muppets }
+          - Les Misérables Medley
+          - { title: Dying for You, with: Otto Knows & Alex Aris }
+          - { title: Afterglow, with: Vicetone }
+          - { title: The Show Must Go On, with: Celine Dion }
+          - { title: Hi-Lo, with: Evanescence }
+          - { title: Stampede, with: Alexander Jean }
+          - { title: Voices, with: Switchfoot }
+          - { title: We Are Warriors, with: Avril Lavigne }
+          - { title: Use My Voice, with: Evanescence }
+          - { title: Invincible, with: Escape the Fate }
+          - { title: Warbringer, with: TheFatRat }
+          - { title: Long Way Home, with: Walk off the Earth }
+          - { title: Breathe with Me, with: Lacey Sturm }
+          - { title: Next to Me, with: "Afsheen, Olaf Blackwood & Medeea" }
+          - { title: Forever & Ever, with: Lacey Sturm }
+          - { title: Remembering Sunday, with: All Time Low & Lisa Gaskarth }
+          - { title: Too Late, with: MisterWives }
+          - { title: On the Road Again, with: Walk off the Earth }
+          - { title: "Don't You Blink", with: Two Friends & Tyler Braden }
+  - by: Richard Clayderman
+    songs:
+      - { title: Ballade pour Adeline, zh: 水边的阿狄丽娜 }
+      - { title: "Mariage d'amour", zh: 梦中的婚礼 }
+      - { title: 命运 }
+      - { title: Lyphard mélodie, zh: 星空 }
+  # 一张合集里截下来的
+  - by: Paco de Lucía
+    albums:
+      - songs:
+          - Entre Dos Aguas
+          - Río Ancho
+          - Tico Tico
+          - Rondeñas
+          - La Barrosa
+          - Danza
+          - Rumba
+          - Camarón
+          - Bulerías
+          - Malagueña
+          - Ímpetu
+          - Panaderos Flamencos
+          - Soleá
+          - Olé
+          - Antonia
+          - Chick
+          - Escena
+          - Convite
+          - Huida
+          - Palenque
+  # 照 Deezer 上的全部发行。重录、重制、现场里重复的曲子只记第一次出现的那张；
+  # “现场与单曲”收的是只在现场专辑、EP、单曲里出现过的曲子
+  - by: Estas Tonne
+    albums:
+      - title: Dragon of Delight
+        year: 2003
+        songs: [Cuban Dance Intro, Cuban Dance, All Gypsies Swing, Bohemian Skies, The March of Angels, Just 4 Fun, "David's Song", Russian Nostalgia, Rebirth, "Dragon's Story", Cuban Dance for Alvaren]
+      - title: Black & White World
+        year: 2006
+        songs:
+          - { title: Cuban Dance I, with: Michael Shulman }
+          - { title: Gypsy Eyes, with: Michael Shulman }
+          - { title: Walk in Paris, with: Michael Shulman }
+          - { title: Brazilian Vacation, with: Michael Shulman }
+          - { title: Tragic New York, with: Michael Shulman }
+          - { title: Cuban Dance II, with: Michael Shulman }
+      - title: 13 Songs of Truth
+        year: 2008
+        songs: [Romani Song, The Way of the Gypsy, "David's Entry", El Salvaje, The Song of the Golden Dragon (Waltz), Rossiya, La Latina, Whistling Truth, The Way of the Gypsy Romantic, Cosmic Fairytale (Intro), Cuban Rhapsody (Part I)]
+      - title: Bohemian Skies
+        year: 2009
+        songs: [All Roads Lead to Rome – Jerusalem, The Song of the Golden Dragon, Bohemian Skies (Spoken & Vocal), The Winds That Bring You Home, Cuban Rhapsody 1917 (Part II), Como Un Cristal, Nayae, Who Am I]
+      - title: Place of the Gods
+        year: 2011
+        songs: [The Winds Will Bring You Home, Paris Heart, Snowing, Little Jarochero, Cosmic Fairytale, Happiness Comes Back Again, Walking, Place of the Gods]
+      - title: Internal Flight
+        year: 2013
+        songs: [Internal Flight, Internal Journey, Letting Go, Flying Free, Cuckoo Medicine, Joy Is Here, Closing the Circle]
+      - title: Mother of Souls
+        year: 2016
+        songs:
+          - { title: A Call to Prayer, with: Cosmic Family }
+          - { title: Emitting Light, with: Cosmic Family }
+          - { title: Mother of Souls, with: Cosmic Family }
+          - { title: "Eagle's Sight", with: Cosmic Family }
+          - { title: "Mother's Blessing", with: Cosmic Family }
+          - { title: "Wind's Echo", with: Cosmic Family }
+          - { title: Make Space, with: Cosmic Family }
+          - { title: The Train to Avalon, with: Cosmic Family }
+      - title: Anthology Vol. I & II
+        year: 2021
+        songs: [Cappadocia Dust, Spirit of Time, "Bird's Teardrops", Bridging the Worlds, Eventide Dreams, Introspection, Cuban Heart, When Heart Speaks, Cycles of Life, Here I Am Standing, Through the Tunnel, Walking in Geneva, Divine Smile]
+      - title: "Time of the Sixth Sun: Sacred Transmissions"
+        year: 2021
+        songs: [The Story of Creation, Seeding the Earth, The Awakening on Earth, The Call, The Greatest Change Ever, The Integration]
+      - title: Old Style
+        year: 2025
+        songs: [Revival, Angels and Demons, Wheel of Life, Old Style, Saying Hello, Emptying the Cups, Alto Paraiso, Tarantela, Solace]
+      - title: Spontaneous
+        year: 2025
+        songs:
+          - { title: Spontaneous, with: Sanya Kroitor }
+          - { title: Time (Chronos), with: Sanya Kroitor }
+          - { title: Beyond, with: Sanya Kroitor }
+          - { title: Meditative, with: Sanya Kroitor }
+          - { title: Time (Kairos), with: Sanya Kroitor }
+      - title: Live & singles
+        zh: 现场与单曲
+        songs:
+          - Walking Running Flying
+          - Walk in Paris – Vienna
+          - The Song of the Butterfly
+          - Rebirth of a Thought
+          - "Cosmic Fairytale: Dimensions"
+          - Cuban Rhapsody Improv
+          - Inner Dragons
+          - True Seeing
+          - An Encounter
+          - When Words Are Wind
+          - Elemental (Who Am I?)
+          - Outer
+          - Inner
+          - Roots
+          - Timeless Burn out in Budapest
+          - Wind Variations
+          - Зеркало жизни
+          - Chute-the-Chute
+          - Flower of Life
+          - Winter Solstice Dreaming
+          - Flow!
+          - The Essence
+          - Strings of a Bard
+          - Inner Worlds
+          - Fusion
+          - Dreamersland
+          - Ancient Memories
+          - Message from the Stars
+          - Paris Heart Variation
+          - { title: Cloud Dance, with: Tatjana Branoff }
+          - The Insight
+          - Inner Battles
+          - Celebrating Oneness
+          - Great Reconciliation
 
 歌:
-  - { by: 罗大佑, all: true }
+  # 录音室专辑照百度百科和中文维基；1992 年的粤语合辑《首都》和 2025 年的 EP《季春四望夜雨愁》没查到曲目，没列
+  - by: 罗大佑
+    albums:
+      - title: 之乎者也
+        year: 1982
+        songs: [鹿港小镇, 恋曲1980, 童年, 错误, 摇篮曲, 之乎者也, 乡愁四韵, 将进酒, 光阴的故事, 蒲公英]
+      - title: 未来的主人翁
+        year: 1983
+        songs: [诞生, 亚细亚的孤儿, 现象七十二变, 牧童, 未来的主人翁, 青春舞曲, 爱的箴言, 小妹, 盲聋, 稻草人]
+      - title: 家
+        year: 1984
+        songs: [吾乡印象, 家（I）, 超级市民, 青蚵嫂, 家（II）, 我所不能了解的事, 穿过你的黑发的我的手, Mysterious Eyes, 耶稣的另一个名字]
+      - title: 爱人同志
+        year: 1988
+        songs: [暗恋, 恋曲1990, 爱人同志, 你的样子, 梦, 黄色脸孔, 京城夜, 明天的太阳, 游戏规则, 不变的结局, 侏儒之歌]
+      - title: 皇后大道东
+        year: 1991
+        songs:
+          - { title: 皇后大道东, with: 蒋志光 }
+          - { title: 情深义更深, with: 袁凤瑛 }
+          - { title: 出走, with: 夏韶声 }
+          - { title: 赤子, with: 叶德娴 }
+          - { title: 长路有多远, with: 蒋志光 }
+          - { title: 似是故人来, with: 梅艳芳 }
+          - { title: 天若有情, with: 袁凤瑛 }
+          - { title: 道, with: 黄霑 }
+          - 青春舞曲2000（粤语）
+          - 东方之珠
+      - title: 原乡
+        year: 1991
+        songs: [火车, 原乡Ⅰ, 母亲, 青春舞曲2000, 原乡Ⅱ, 吟, 来自你来自我来自他, 牵成阮的爱, 赤子（闽南语）, 长征, 大家免着惊]
+      - title: 恋曲2000
+        year: 1994
+        songs: [东风, 就这么样吧, 五十块钱, 情丝, 上海之夜, 蓝, 台北红玫瑰, 天雨, 倒影, 恋曲2000, 大地的孩子]
+      - title: 再会吧！素兰
+        year: 1995
+        songs:
+          - { title: 再会吧！素兰, with: OK男女合唱团 }
+          - { title: 苦海遇情郎, with: OK男女合唱团 }
+          - { title: Ok情歌, with: OK男女合唱团 }
+          - { title: 冤家, with: OK男女合唱团 }
+          - { title: 宝贝心肝, with: OK男女合唱团 }
+          - { title: 恋曲1939, with: OK男女合唱团 }
+          - { title: 再会吧欲来去, with: OK男女合唱团 }
+          - { title: 十八姑娘, with: OK男女合唱团 }
+          - { title: 台北市的墓仔埔, with: OK男女合唱团 }
+          - { title: 断梦曲, with: OK男女合唱团 }
+      - title: 宝岛咸酸甜
+        year: 1996
+        songs:
+          - { title: 大家无输赢, with: OK男女合唱团 }
+          - { title: 闰月闰爱情, with: OK男女合唱团 }
+          - { title: 风透的日子, with: OK男女合唱团 }
+          - { title: 相鼠, with: OK男女合唱团 }
+          - { title: 告别, with: OK男女合唱团 }
+          - { title: 宝岛咸酸甜, with: OK男女合唱团 }
+          - { title: 风吹风吹, with: OK男女合唱团 }
+          - { title: 风神的歌诗, with: OK男女合唱团 }
+          - { title: 搧东风, with: OK男女合唱团 }
+      - title: 美丽岛
+        year: 2004
+        songs: [伴侣, 美丽岛, 舞女, 手牵手, 初恋的少年家, 啊！停不住的爱人, 网络, 倾城之雨, 往事2000, 绿色恐怖份子, 时光在慢慢消失, 宁静温泉, 变天着花, 阿辉仔饲着一只狗, 真的假的, 南台湾仔共]
+      - title: 家III
+        year: 2017
+        songs: [同学会, 致观音山, 家（III）, 人生爱继续, 北西南风, 握手, Do Re Mi, 你准备要活两次, 没有时间, 童话爱情, 同学会（兄弟姊妹版）]
+      - title: 爱·河·人间
+        year: 2023
+        songs: [爱河人间, 伴侣2020, 台东调2020, 月夜愁2023, 耶稣的另一个名字2020, 请珍重]
+      - title: 单曲
+        songs:
+          - { title: 明天会更好, with: 群星 }
+          - { title: 亡命之徒, with: 纵贯线 }
+          - 只得一生
+          - 穿越漩涡
+          - 长安三万里
+          - 地球母亲
+          - 所以
   - by: Queen
     songs:
       - { title: Bohemian Rhapsody, zh: 波西米亚狂想曲 }

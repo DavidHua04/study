@@ -1,4 +1,5 @@
 // 唱片架：点一张唱片（音乐剧是 12 寸，单曲是 7 寸）放上唱机；再点一次、点“放回去”或 Esc 收回去。
+// 套装盒点一下打开曲目单，曲目单里的每一首也能放上唱机。
 const { s, lang, list } = JSON.parse(document.getElementById('data').textContent);
 const knob = document.getElementById('knob');
 const deck = document.getElementById('deck'), card = document.getElementById('card'), disc = document.getElementById('disc'), lab = document.getElementById('lab');
@@ -38,9 +39,8 @@ function play(b) {
   lab.textContent = r.title;
   // 先让唱片滑上转盘，再放下唱臂开始转
   requestAnimationFrame(() => requestAnimationFrame(() => { deck.classList.add('on'); timer = setTimeout(() => deck.classList.add('spin'), 700); }));
-  if (r.single) card.innerHTML = r.all
-    ? `<h2>${esc(r.title)}</h2><p>${esc(r.crate)} · ${s.all}</p><p>${s.allNote}</p><button type="button" class="put">${s.close}</button>`
-    : `<h2>${esc(r.title)}</h2>${r.sub ? `<p class="sub">${esc(r.sub)}</p>` : ''}<p>${s.artist}${C}${r.by ? esc(r.by) : s.unknown}</p>`
+  if (r.single) card.innerHTML = `<h2>${esc(r.title)}</h2>${r.sub ? `<p class="sub">${esc(r.sub)}</p>` : ''}<p>${s.artist}${C}${r.by ? esc(r.by) : s.unknown}</p>`
+      + (r.with ? `<p>${s.with}${C}${esc(r.with)}</p>` : '')
       + (r.from ? `<p>${s.from}${C}${esc(r.from)}</p>` : '') + `<p>${esc(r.crate)}</p><button type="button" class="put">${s.close}</button>`;
   else card.innerHTML = `<h2>${esc(r.title)}</h2>${r.sub ? `<p class="sub">${esc(r.sub)}</p>` : ''}`
     + (r.aka ? `<p>${s.aka}${C}${esc(r.aka)}</p>` : '')
@@ -49,9 +49,20 @@ function play(b) {
     + `<button type="button" class="put">${s.close}</button>`;
   if (matchMedia('(max-width: 860px)').matches) deck.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+// 套装盒：打开时曲目单铺在盒子后面；合上时如果正在放里面的歌，唱片也收回去
+function toggle(box) {
+  const liner = document.getElementById(box.getAttribute('aria-controls'));
+  const open = box.getAttribute('aria-expanded') !== 'true';
+  box.setAttribute('aria-expanded', open);
+  liner.hidden = !open;
+  if (open) liner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  else { if (now && liner.contains(now)) stop(false); box.focus({ preventScroll: true }); }
+}
 document.addEventListener('click', e => {
   if (e.target.closest('.put')) return stop();
-  const b = e.target.closest('.sleeve, .seven, .boxset');
+  const box = e.target.closest('.boxset, .shut');
+  if (box) return toggle(box.classList.contains('shut') ? box.closest('.liner').previousElementSibling : box);
+  const b = e.target.closest('.sleeve, .seven, .trk');
   if (!b) return;
   if (b === now) return stop();
   play(b);

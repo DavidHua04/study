@@ -11,7 +11,7 @@
 - 暗格（一本写着“勿动”的书）只在中文版。
 - 书架的书在 `src/data/books.yaml`，暗格卡片目录的网络小说在 `src/data/novels.yaml`，两个文件开头写着怎么加。页面分别是 `src/components/Shelf.astro`、`src/components/Drawer.astro`。
 - 唱片架的音乐剧和歌舞片在 `src/data/musicals.yaml`，`plays` 是听过的遍数，页面按它排序；页面是 `src/components/Records.astro`。
-- 唱片架下层的单曲在 `src/data/singles.yaml`，按类分格、格里按音乐人分组；`all: true` 表示整个音乐人都喜欢。
+- 唱片架下层的单曲在 `src/data/singles.yaml`，按类分格、格里按音乐人分组；歌多的写成 `albums`，页面上是一个套装盒，点开是按专辑分栏的曲目单。
 - 书架最上层的幻灯机里是电影、动画和剧集，数据在 `src/data/films.yaml`，一盒一类；`with` 是同一套的其他几部。书架下面几层在书桌高度以下，镜头推过去会被书桌挡住，新东西别放那里。
 - 背墙右边挂满画的那一片是证书墙，学完的网课在 `src/data/courses.yaml`，一年一面；和主页 Online Courses 那一节是同一份清单，改的时候两边一起改。学校的中文名、印章字、框的样式在 `src/components/Certs.astro` 的 `SCHOOLS`。证书是“书房”发的，不冒充学校。
 - 衣帽钩底下墙角的乐器只是一张卡片，文字在 `src/lib/text.ts` 的 `spots.instruments`。

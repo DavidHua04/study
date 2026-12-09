@@ -29,7 +29,7 @@ export const text = {
     records: {
       title: '唱片架', desc: '上层是音乐剧和歌舞片，下层是平时随机播放的单曲。', back: '回到书房', close: '放回去', hint: '挑一张放到唱机上。',
       empty: '唱机空着。', plays: '听了 {} 遍', total: '一共 {} 遍', by: '作曲', aka: '也叫', film: '电影', album: '概念专辑', stage: '舞台剧',
-      lp: '音乐剧', singles: '单曲', artist: '音乐人', from: '出自', all: '全部作品', allNote: '整箱都喜欢，挑不出哪一首。', unknown: '作者不详',
+      lp: '音乐剧', singles: '单曲', artist: '音乐人', from: '出自', tracks: '{} 首', shut: '合上盒子', with: '合作', unknown: '作者不详',
       crates: {} as Record<string, string>,
     },
     lantern: {
@@ -65,7 +65,7 @@ export const text = {
     records: {
       title: 'Records', desc: 'Musicals up top, and the singles I keep on shuffle below.', back: 'Back to the study', close: 'Put it back', hint: 'Pick one for the turntable.',
       empty: 'Nothing on the turntable.', plays: 'Played {} times', total: '{} plays in all', by: 'Music by', aka: 'Also called', film: 'Film', album: 'Concept album', stage: 'Stage',
-      lp: 'Musicals', singles: 'Singles', artist: 'By', from: 'From', all: 'Everything', allNote: 'The whole box. No favourites.', unknown: 'Unknown',
+      lp: 'Musicals', singles: 'Singles', artist: 'By', from: 'From', tracks: '{} tracks', shut: 'Close the box', with: 'With', unknown: 'Unknown',
       crates: { 电影: 'Film', 动画与游戏: 'Animation and games', 古典与交响: 'Classical and orchestral', 独奏: 'Soloists', 歌: 'Songs' } as Record<string, string>,
     },
     lantern: {
