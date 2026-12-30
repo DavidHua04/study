@@ -44,6 +44,9 @@
   - author: 老舍
     books:
       - { title: 四世同堂, en: Four Generations Under One Roof }
+  - author: 梁实秋
+    books:
+      - { title: 雅舍谈吃 }
   - author: 钱锺书
     books:
       - { title: 围城, en: Fortress Besieged }
@@ -68,6 +71,10 @@
   - author: 霍达
     books:
       - { title: 穆斯林的葬礼, en: The Jade King }
+  - author: 余华
+    books:
+      - { title: 活着, en: To Live }
+      - { title: 许三观卖血记, en: Chronicle of a Blood Merchant }
   - author: 二月河
     books:
       - { title: 雍正皇帝 }
