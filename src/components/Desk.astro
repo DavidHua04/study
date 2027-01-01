@@ -19,8 +19,8 @@ const spots: Record<string, { p: number[]; k?: number; go?: string }> = {
   shelf: { p: [1300, 330, 130], k: .4, go: root(lang) + 'shelf/' },
   records: { p: [1300, 390, 150], k: .45, go: root(lang) + 'records/' },
   lantern: { p: [1300, 53, 135], k: .45, go: root(lang) + 'lantern/' },
-  // 暗格只在中文版：书架上一本凸出来的书
-  ...(lang === 'zh' ? { secret: { p: [1300, 226, 150], k: .62, go: root('zh') + 'drawer/' } } : {}),
+  // 只在中文版：书架上两本看着普通的书，位置等书架画好了再填（见 hushed）
+  ...(lang === 'zh' ? { secret: { p: [], k: .62, go: root('zh') + 'drawer/' }, lore: { p: [], k: .62, go: 'https://davidhua04.github.io/ArcaneOS/index.html' } } : {}),
 };
 // 点的范围画成一圈红铅笔虚线，平时看不见，指上去才出现
 const spot = (id: string, [x, y, w, h]: number[], body: string) => `<a href="#${id}" data-spot="${id}" aria-label="${t.spots[id][0]}">${body}<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></a>`;
@@ -164,6 +164,8 @@ const wall = [
 
 // ---------------- 右墙：书架 ----------------
 const boards = [-40, 128, 296, 464, 632, 800, 980];
+type Spine = { x: number; w: number; h: number; base: number; row: number; svg: string };
+const spines: Spine[] = []; // 直立的书都记下来，暗门从里面挑
 function shelfRow(x0: number, x1: number, top: number, base: number, row: number) {
   let s = '', x = x0;
   while (x < x1 - 14) {
@@ -187,7 +189,9 @@ function shelfRow(x0: number, x1: number, top: number, base: number, row: number
       + `<rect x="0" y="${f(-h)}" width="${f(w * .3)}" height="${f(h)}" fill="#fff" opacity=".06"/><rect x="${f(w * .7)}" y="${f(-h)}" width="${f(w * .3)}" height="${f(h)}" fill="#000" opacity=".25"/>`;
     for (const y of [.08, .12, .3, .7, .88, .92]) book += `<line x1="1.5" y1="${f(-h * (1 - y))}" x2="${f(w - 1.5)}" y2="${f(-h * (1 - y))}" stroke="#c29a4c" stroke-width=".9" opacity=".7"/>`;
     if (rnd() < .45) book += `<rect x="2" y="${f(-h * .64)}" width="${f(w - 4)}" height="${f(h * .16)}" fill="${pick(['#140c08', '#6a1a14', '#c8b88a'])}" opacity=".8"/>`;
-    s += `<g transform="translate(${f(x + (lean ? h * .2 : 0))} ${base}) rotate(${lean ? -12 : 0} ${f(w)} 0)">${book}</g>`;
+    const svg = `<g transform="translate(${f(x + (lean ? h * .2 : 0))} ${base}) rotate(${lean ? -12 : 0} ${f(w)} 0)">${book}</g>`;
+    if (!lean) spines.push({ x, w, h, base, row, svg });
+    s += svg;
     x += w + .6 + (lean ? h * .22 : 0);
   }
   return s;
@@ -201,6 +205,18 @@ function records(x0: number, x1: number, top: number, base: number) {
     x += w + .3;
   }
   return s;
+}
+// 第二层最靠墙角的两本，够宽、窗口再窄也看得到：左边是卡片目录，右边是设定集
+function hushed() {
+  const row = spines.filter(b => b.row === 1);
+  const i = row.findIndex((b, i) => b.w > 18 && row[i + 1]?.w > 18 && row[i + 1].x - b.x - b.w < 1);
+  if (i < 0) throw new Error('书架第二层找不到挨着的两本宽书');
+  return ['secret', 'lore'].map((id, k) => {
+    const b = row[i + k];
+    // 书架平面上的 x 就是世界坐标的 z
+    spots[id].p = [1300, b.base - b.h / 2, b.x + b.w / 2];
+    return spot(id, [b.x, b.base - b.h, b.w, b.h], b.svg).replace('<a ', '<a class="hush" tabindex="-1" ');
+  }).join('');
 }
 const shelf = [
   `<rect x="0" y="-120" width="760" height="1240" fill="url(#wallpaper)"/><rect x="0" y="-120" width="760" height="70" fill="#22140a"/>`,
@@ -221,12 +237,8 @@ const shelf = [
   ...[0, 1, 2, 3, 4, 5].map(i => `<rect x="${200 + i * 8}" y="${572 + (i % 3) * 3}" width="6" height="26" fill="#14120f" stroke="#8a8478" stroke-width=".5"/>`),
   `<rect x="198" y="608" width="50" height="10" fill="#e6d8b0" stroke="#7a6440" stroke-width=".5"/><path d="M203 613 L242 613" stroke="#3a2a1a" stroke-width="1" stroke-dasharray="3 2"/></g>`,
   ].join('')),
-  // 凸出来的那本：比两边的书往外多出一截，侧面露出来，书脊上写着“勿动”
-  lang === 'zh' ? spot('secret', [122, 140, 62, 162], `<rect x="146" y="150" width="34" height="146" fill="#000" opacity=".6" filter="url(#soft)"/>`
-    + `<path d="M130 152 L140 146 L140 292 L130 296 Z" fill="#c9b48a" stroke="${INK}"/>`
-    + `<rect x="140" y="146" width="30" height="146" fill="#6e1c16" stroke="${INK}" stroke-width="1.2"/><rect x="140" y="146" width="9" height="146" fill="#fff" opacity=".08"/>`
-    + [158, 164, 272, 278].map(y => `<line x1="142" y1="${y}" x2="168" y2="${y}" stroke="#c29a4c" stroke-width="1.2"/>`).join('')
-    + `<text x="155" y="198" font-size="17" fill="#e8d6a8" text-anchor="middle" writing-mode="tb" font-family="'LXGW WenKai', serif" letter-spacing="4">勿动</text>`) : '',
+  // 卡片目录和设定集：在架上原来的书上原样再描一遍当链接，看着和别的书没有区别
+  lang === 'zh' ? hushed() : '',
   ...boards.map(y => `<rect x="10" y="${y}" width="700" height="14" fill="#4a2c18" stroke="${INK}" stroke-width="1.2"/><line x1="10" y1="${y + 3}" x2="710" y2="${y + 3}" stroke="#a07850" stroke-opacity=".35"/>`),
   `<rect x="0" y="-80" width="720" height="24" fill="#3a2214" stroke="${INK}" stroke-width="1.5"/>`,
   `<rect x="0" y="-120" width="760" height="1240" fill="url(#deep)" pointer-events="none"/>`,
@@ -360,7 +372,10 @@ const chair = `<path d="M330 1000 Q320 940 380 922 Q440 912 470 940 L470 1000Z M
   a[data-spot] { cursor: pointer; outline: none; }
   .ring { fill: #000; fill-opacity: 0; stroke: #c8302a; stroke-width: 3; stroke-dasharray: 14 7; stroke-linecap: round; stroke-opacity: 0; transition: stroke-opacity .2s; }
   a[data-spot]:hover .ring, a[data-spot]:focus-visible .ring { stroke-opacity: .85; }
-  body.near a[data-spot] .ring { stroke-opacity: 0; }
+  /* 指到这两本上时，亮的还是整个书架的圈 */
+  a.hush .ring, a.hush:hover .ring, a.hush:focus-visible .ring { stroke-opacity: 0; }
+  svg:has(a.hush:hover) a[data-spot=shelf] .ring { stroke-opacity: .85; }
+  body.near a[data-spot] .ring { stroke-opacity: 0 !important; }
   body { font-family: 'Courier Prime', monospace; color: #2a2118; }
   html[lang=zh] body { font-family: 'LXGW WenKai', 'Noto Serif SC', serif; }
   html[lang=zh] .card h2 { font-family: 'Noto Serif SC', serif; font-weight: 700; }
